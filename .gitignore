@@ -1,0 +1,3 @@
+.lake/
+# written by point/DotLean003/RowDependencies.lean and UnifiedOverlapDependencies.lean when they are run
+dependencies-*.txt

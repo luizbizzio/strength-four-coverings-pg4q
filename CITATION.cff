@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Point and line deletion in PG(4,q): exact covering numbers of strength four"
+authors:
+  - family-names: Bizzio
+    given-names: Luiz
+    orcid: "https://orcid.org/0009-0007-3653-0926"
+  - family-names: Sealtiel
+    given-names: James
+    orcid: "https://orcid.org/0009-0001-6021-273X"
+version: "1.0.0"
+date-released: "2026-12-30"
+repository-code: "https://github.com/luizbizzio/strength-four-coverings-pg4q"
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - covering designs
+  - covering numbers
+  - projective geometry
+  - Lean 4
+abstract: >-
+  Lower bounds C(q^4+q^3+q^2+q, q^3+q^2+q+1, 4) >= q^4+q^3+q^2+q+1 (point
+  deletion) and C(q^4+q^3+q^2, q^3+q^2+q, 4) >= q^4+q^3+q^2+q+1 (line
+  deletion) for every integer q >= 3, with equality for prime powers q, so
+  that C(120,40,4) = C(117,39,4) = 121. The repository contains the paper and
+  two Lean 4 projects. The case q = 3 of point deletion rests on an earlier
+  paper of James Sealtiel and its formal proof. AI systems did a large part of
+  the work; no person has checked the proofs line by line (see
+  AI_DISCLOSURE.md).
+preferred-citation:
+  type: article
+  title: "Point and line deletion in PG(4,q): exact covering numbers of strength four"
+  authors:
+    - family-names: Bizzio
+      given-names: Luiz
+      orcid: "https://orcid.org/0009-0007-3653-0926"
+    - family-names: Sealtiel
+      given-names: James
+      orcid: "https://orcid.org/0009-0001-6021-273X"
+  year: 2026
+  url: "https://github.com/luizbizzio/strength-four-coverings-pg4q"

@@ -1,0 +1,1066 @@
+% 30 December 2026.
+\documentclass[11pt,a4paper]{amsart}
+\ifdefined\pdftexversion % pdfLaTeX; the source is plain ASCII
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=27mm,includeheadfoot,headsep=6mm]{geometry}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Point and line deletion in PG(4,q): exact covering numbers of strength four},
+  pdfauthor={Luiz Bizzio and James Sealtiel}}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+
+\newcommand{\PG}{\mathrm{PG}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\tran}{^{\mathsf T}}
+\newcommand{\Pts}{\mathcal P}
+\newcommand{\Rem}{\mathcal R}
+\newcommand{\sig}{\sigma}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\newcommand{\head}[1]{\par\medskip\noindent\textbf{#1}\enspace\ignorespaces}
+
+\title[Point and line deletion in $\PG(4,q)$]{Point and line deletion in $\PG(4,q)$:\\ exact covering numbers of strength four}
+\author{Luiz Bizzio}
+\address{Luiz Bizzio, Independent Researcher. ORCID 0009-0007-3653-0926}
+\author{James Sealtiel}
+\address{James Sealtiel, Independent AI Researcher. ORCID 0009-0001-6021-273X}
+\date{30 December 2026}
+\subjclass[2020]{Primary 05B40; Secondary 51E20}
+
+\begin{document}
+\begin{abstract}
+A $(v,k,4)$ covering is a family of $k$-subsets of a $v$-set such that every four points lie in a member of the family; $C(v,k,4)$ is the least size of such a family. For every integer $q\ge3$ we show
+\[
+C(q^4+q^3+q^2+q,\,q^3+q^2+q+1,\,4)\ge b+1,\qquad C(q^4+q^3+q^2,\,q^3+q^2+q,\,4)\ge b+1,
+\]
+where $b=q^4+q^3+q^2+q$ is the Sch\"onheim bound in both cases. For prime powers $q$ both bounds are attained by the hyperplanes of $\PG(4,q)$ after the deletion of a point or of a line. In particular $C(120,40,4)=C(117,39,4)=121$. The two proofs share the incidence matrix, a signed count of block intersections, a projective plane inside certain pairs of points, and an overlap lemma. For the deletion of a point the case $q=3$ is not proved again here: it rests on an earlier paper of the second author and its formal proof. Both theorems have formal proofs in Lean~4. AI systems did a large part of the work on the proofs, the text and the Lean code, and no person has checked the proofs line by line (Section~\ref{sec:ai}).
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A $(v,k,t)$ \emph{covering} is a finite family of $k$-subsets (\emph{blocks}) of a set of $v$ \emph{points} such that every set of $t$ points is contained in at least one block. Repeated blocks are allowed. The \emph{covering number} $C(v,k,t)$ is the least number of blocks of a $(v,k,t)$ covering. Sch\"onheim~\cite{Schoenheim} proved
+\[
+C(v,k,t)\ \ge\ \Bigl\lceil \frac vk\Bigl\lceil\frac{v-1}{k-1}\cdots\Bigl\lceil\frac{v-t+1}{k-t+1}\Bigr\rceil\cdots\Bigr\rceil\Bigr\rceil .
+\]
+
+\begin{theorem}[point deletion]\label{thmA}
+For every integer $q\ge3$,
+\[
+C(q^4+q^3+q^2+q,\ q^3+q^2+q+1,\ 4)\ \ge\ q^4+q^3+q^2+q+1 .
+\]
+\end{theorem}
+
+\begin{theorem}[line deletion]\label{thmB}
+For every integer $q\ge3$,
+\[
+C(q^4+q^3+q^2,\ q^3+q^2+q,\ 4)\ \ge\ q^4+q^3+q^2+q+1 .
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:eq}
+For every prime power $q\ge3$ equality holds in Theorems~\ref{thmA} and~\ref{thmB}. In particular
+\[
+C(120,40,4)=C(117,39,4)=121,\qquad C(340,85,4)=C(336,84,4)=341 .
+\]
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrrrrr}
+\toprule
+$q$ & \multicolumn{2}{c}{point: $(v,k)$} & \multicolumn{2}{c}{line: $(v,k)$} & $C(v,k,4)$\\
+\midrule
+% CHECK values begin
+3 & 120 & 40 & 117 & 39 & 121\\
+4 & 340 & 85 & 336 & 84 & 341\\
+5 & 780 & 156 & 775 & 155 & 781\\
+7 & 2800 & 400 & 2793 & 399 & 2801\\
+8 & 4680 & 585 & 4672 & 584 & 4681\\
+9 & 7380 & 820 & 7371 & 819 & 7381\\
+% CHECK values end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Corollary~\ref{cor:eq} for small prime powers. In every row the Sch\"onheim bound is one less than the value.}\label{tab:values}
+\end{table}
+
+\head{What the proofs rest on.} Sections~\ref{sec:upper} to~\ref{sec:point} contain complete proofs of Theorem~\ref{thmB} for every $q\ge3$, of Theorem~\ref{thmA} for every $q\ge4$, and of the constructions. The case $q=3$ of Theorem~\ref{thmA} is $C(120,40,4)\ge121$. It is proved in~\cite{C120}. Section~\ref{sec:q3} only summarizes that proof, so \emph{this case rests on~\cite{C120} and on its formal proof}.
+
+\head{Where the question comes from.} Question~4 in~\cite[Section~8]{T3} asks for the two bounds for every strength $t\ge4$, after the case $t=3$ was treated there. The case $q=3$, $t=4$ of point deletion was answered in~\cite{C120}, and the case $q\ge4$, $t=4$ of point deletion in~\cite{P}. This paper contains the proof of~\cite{P} for $q\ge4$ in a shorter form, together with the case of line deletion. As far as we know, both cases are open for every $t\ge5$.
+
+\head{Idea of the proof.} Suppose that $b$ blocks are enough. Then the blocks form a very regular system: every point lies in the same number of blocks, and every pair of points in at least $n=q^2+q+1$ blocks. Call a pair \emph{tight} if it lies in exactly $n$ blocks. For a pair $p$ let $d_p$ be the sum of $|B\cap B'|-n$ over the ordered pairs of different blocks through $p$. A double count bounds $\sum_pd_p$ from below. A tight pair can have a large $d_p$ only if the blocks through it look like the hyperplanes through a line of $\PG(4,q)$, up to at most three (for line deletion with $q=3$, four) missing incidences. In this case a projective plane appears on the $n$ blocks. We move the surplus of such a pair to pairs of points that are not tight, and show that none of these pairs receives too much. This gives an upper bound for $\sum_pd_p$. For line deletion it is below the lower bound. For point deletion both bounds can agree, and one more count ends the proof.
+
+\head{How the paper is organized.} Sections~\ref{sec:reg} to~\ref{sec:charge} treat both deletions together. A parameter $\eps$ has the value $1$ for a point and $0$ for a line. The proofs separate in Sections~\ref{sec:line} and~\ref{sec:point}. Section~\ref{sec:part} is a remark on equality in the signed count, and Section~\ref{sec:lean} describes the formal proofs. Table~\ref{tab:not} lists the notation. Section~\ref{sec:related} compares our results with the literature.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning\\
+\midrule
+$\eps$ & $1$ for point deletion, $0$ for line deletion\\
+$Q,\ \ell,\ n$ & $q^2,\ q+1,\ q^2+q+1$\\
+$k,\ v$ & size of a block, $qn+\eps$; number of points, $qk$\\
+$r,\ b$ & blocks through a point, $qn+1$; number of blocks, $qr=v+(1-\eps)q$\\
+$\Pts,\ B_i,\ s_{ij}$ & set of points; blocks; $|B_i\cap B_j|$\\
+$I_x,\ I_{xy},\ I_p$ & indices of the blocks through $x$; through $x$ and $y$; through the pair $p$\\
+$f_p$ & excess $|I_p|-n$ of a pair; $p$ is tight if $f_p=0$, positive if $f_p>0$\\
+$F$ & sum of $f_p$ over the unordered pairs of points\\
+$\delta_{ij}$ & $s_{ij}-n$ for $i\ne j$; $\delta_{ii}=0$\\
+$d(U),\ d_p$ & sum of $\delta_{ij}$ over \emph{ordered} pairs from $U$; $d(I_p)$\\
+$E,\ D,\ \rho$ & matrices of the $f_{xy}$ and of the $\delta_{ij}$; row sum of $D$\\
+$\beta,\ \gamma$ & coefficients of the signed count (Proposition~\ref{prop:signed})\\
+$\sig(z),\ g_z$ & signature $I_z\cap I_p$; excess $|\sig(z)|-\ell$ (also for $z\in p$)\\
+$S,\ a_z,\ X,\ h$ & selected points; omission $Q-g_z$; total omission; least positive omission\\
+$\tau$ & number of points outside $S$ with $g_z>0$\\
+$\mu,\ \alpha$ & $\binom{\ell}{2}=(n-1)/2$; largest surplus of a core: $2n$ (point), $4Q$ (line)\\
+$p_0$ & number of positive pairs in the common set of a core\\
+$c$ & number of cores whose common set contains a given pair\\
+$j_p,\ j_*$ & total charge received by a positive pair; its part from transfers\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Notation. A pair of points is unordered. A sum over pairs of block indices is always over ordered pairs, so $d(U)$ and $d_p$ are twice the numbers with the same names in~\cite{P} and~\cite{C120}.}\label{tab:not}
+\end{table}
+
+\section{Related work}\label{sec:related}
+
+As far as we know, the lower bounds of Theorems~\ref{thmA} and~\ref{thmB} do not appear in the literature apart from~\cite{C120,P}. Our knowledge of the literature is limited, and we claim no priority.
+
+\head{Hyperplanes.} The hyperplanes of $\PG(t,q)$ and of the affine space $\mathrm{AG}(t,q)$ are optimal coverings of strength $t$. For $\PG(t,q)$ this is due to Ray-Chaudhuri; see Theorems~2 and~3 in~\cite{GKP} and the remarks there. So $C(b+1,\,q^3+q^2+q+1,\,4)=b+1$ for prime powers $q$. Our question is what happens after a deletion.
+
+\head{An exact family with deleted points.} Exact families for every strength $t$ that allow the deletion of points are known in the affine case. Horsley and Singh~\cite[Theorem~10]{HorsleySingh} prove the following. If $q$ is a prime power, $m\ge2q+2$ and $2\le t<mq^{t-1}$, then
+\[
+C(v,mq^{t-1},t)=\frac{q(q^t-1)}{q-1}\qquad\text{for } mq^t-q+1-z\le v\le mq^t,
+\]
+where $z=\min\bigl(q-2,\bigl\lfloor\frac{m(q-1)q^{t-1}}{q^t-1}\bigr\rfloor-2q+1\bigr)$. The coverings come from the hyperplanes of $\mathrm{AG}(t,q)$, with each point replaced by $m$ points.
+
+Our families are different. We delete points of $\PG(4,q)$, no point is repeated, and the value is one more than the Sch\"onheim bound. The two families have no parameters in common. In fact, suppose that $(v,k)$ is as in Theorem~\ref{thmA} or~\ref{thmB} and that $k=mq_1^3$ is a case of their theorem for $t=4$ and a prime power $q_1$. Then $v=qk$ gives $0\le mq_1^3(q_1-q)\le2q_1-3$, so $q_1=q$ and $q^3$ divides $k$. But $k\equiv q^2+q+\eps\pmod{q^3}$ with $\eps\in\{0,1\}$.
+
+When the hypotheses of the theorem hold, their bound for $s=1$~\cite[Theorem~6]{HorsleySingh} is $C(v,k,4)\ge v(b_1+1)/(k+1)$, where $b_1$ is a number with $b_1\le C(v-1,k-1,3)$. For our parameters and a prime power $q$ it is at most $b$. To see this, take a point that was not deleted. The hyperplanes through it show that $C(v-1,k-1,3)\le q^3+q^2+q+1$. So the bound is at most $v=b$ for a point. For a line it is at most $v(k+2)/(k+1)<v+q=b$. Section~\ref{sec:matrix} also uses the matrix $NN\tran$, as they do, but the proof needs more information than this bound.
+
+\head{Intersecting hypergraphs.} A covering has a dual form. Let $\mathcal H$ be the hypergraph whose vertices are the blocks, with one edge for each point $x$, namely the set of the blocks through $x$. The edges of $\mathcal H$ intersect four at a time, and every vertex lies in at most $k$ edges. A \emph{fractional matching} gives a nonnegative weight to every edge such that the weights at each vertex have sum at most $1$. Let $\nu^*(\mathcal H)$ be the largest total weight. The weights $1/k$ show that $v\le k\,\nu^*(\mathcal H)$.
+
+Frankl and F\"uredi~\cite[Section~5]{FranklFuredi} give bounds for $\nu^*$ that are close to our problem. We checked that they do not give Theorems~\ref{thmA} and~\ref{thmB}. Suppose that there is a covering with $b$ blocks. By Lemma~\ref{lem:reg} below, all edges of $\mathcal H$ have $r=q^3+q^2+q+1$ elements, and two edges have at least $n=q^2+q+1$ common elements. Give the weight $1/r$ to every vertex. Then every edge has weight $1$, and the total is $b/r=q$. So $\nu^*(\mathcal H)\le q$, and since $v=qk$, $\nu^*(\mathcal H)=q$. For such hypergraphs their Theorem~5.4 says that either $\mathcal H$ is a symmetric design on $b+1$ vertices, which is not possible here, or
+\[
+\nu^*(\mathcal H)\le q+\frac1r-\frac{r-n}{r(r-1)n}.
+\]
+Since $r-n<(r-1)n$, the right side is larger than $q$, and there is no contradiction. Their Theorem~5.6, for a prime power $q$, says that $\mathcal H$ is the family of hyperplanes of $\PG(4,q)$ or $\nu^*(\mathcal H)<q+1/r-1/q^8$. Again the right side is larger than $q$.
+
+A better bound for $\nu^*$ alone cannot help. Delete one point $x$ of $\PG(4,q)$, and take the other points as edges, each as the set of the hyperplanes that contain it. This gives $qr$ edges, and every vertex is in at most $r$ of them, so $\nu^*\ge q$. Every edge contains exactly $q^3$ of the $q^4$ hyperplanes that do not contain $x$, so $\nu^*\le q$. So the value $\nu^*=q$ occurs, and our two theorems concern exactly this case.
+
+There is a closer connection with one step of our proof. The proof of Theorem~5.4 in~\cite{FranklFuredi}, for families with pairwise intersections at least $1$, is the model for the proof of Proposition~\ref{prop:plane}. We explain this after that proposition.
+
+\head{Small numbers of blocks.} Todorov~\cite{Todorov85}, after Mills~\cite{Mills79}, determines all parameters with $C(v,k,t)<3(t+2)/2$; for $t=4$ these are coverings with at most eight blocks. For the comparison with Mills we rely on~\cite{Todorov85}.
+
+\head{Scope of the comparison.} Gordon, Kuperberg and Patashnik~\cite{GKP} discuss earlier bounds and constructions, including work of Mills~\cite{Mills79}, Mills and Mullin~\cite{MillsMullin}, Todorov~\cite{Todorov84}, Todorov and Tonchev~\cite{TodorovTonchev}, and Sidorenko~\cite{Sidorenko}. Horsley~\cite{Horsley} treats the pair case of the matrix method developed further in~\cite{HorsleySingh}; we know this paper through~\cite{HorsleySingh}. Neither of us has read these six papers in full. The comparison above concerns Theorem~6 with $s=1$. We have not ruled out all applications of the other bounds in~\cite{HorsleySingh}, including Theorem~6 with $s=2$ and Theorems~15 and~18.
+
+\section{The constructions}\label{sec:upper}
+
+\begin{proposition}\label{prop:upper}
+If $q$ is a prime power, then $C(v,k,4)\le b+1$ for both pairs $(v,k)$ of Theorems~\ref{thmA} and~\ref{thmB}, where $b=q^4+q^3+q^2+q$.
+\end{proposition}
+\begin{proof}
+The space $\PG(4,q)$ has $b+1$ points and $b+1$ hyperplanes, and every hyperplane has $q^3+q^2+q+1$ points. Any four points lie in a common hyperplane, because they span a subspace of projective dimension at most three.
+
+\emph{Point.} Delete one point. Then $v=b$ points remain, and every hyperplane keeps $k$ or $k-1$ points.
+
+\emph{Line.} Delete the $q+1$ points of a line. Then $v=q^4+q^3+q^2$ points remain. A hyperplane contains the line or meets it in one point, so it keeps $k-q$ or $k$ points, where $k=q^3+q^2+q$.
+
+In both cases add arbitrary remaining points to the hyperplanes that are too small, until they have $k$ points. The result is a covering. If two blocks coincide after this step, the family is still a covering with at most $b+1$ different blocks.
+\end{proof}
+
+Corollary~\ref{cor:eq} follows from this proposition and Theorems~\ref{thmA} and~\ref{thmB}.
+
+\section{Regularity}\label{sec:reg}
+
+From now on $q\ge3$ is an integer, $\eps\in\{0,1\}$, and
+\begin{equation}\label{par}
+Q=q^2,\quad \ell=q+1,\quad n=Q+q+1,\quad k=qn+\eps,\quad v=qk,\quad r=qn+1,\quad b=qr .
+\end{equation}
+For $\eps=1$ these are the parameters of Theorem~\ref{thmA}, with $r=k$ and $b=v$. For $\eps=0$ they are those of Theorem~\ref{thmB}, with $r=k+1$ and $b=v+q$. We often use $n-1=q\ell$.
+
+\begin{center}
+\emph{In Sections~\ref{sec:reg} to~\ref{sec:point} we assume that a covering with at most $b$ blocks exists,\\ and derive a contradiction, for $\eps=0$ and $q\ge3$ and for $\eps=1$ and $q\ge4$.}
+\end{center}
+
+More precisely, let $\Pts$ be a set of $v$ points and let $(B_i)$ be a family of at most $b$ subsets of $\Pts$ with at most $k$ points each, such that every four points lie in some $B_i$. If a block has fewer than $k$ points, we add points to it. So we may assume $|B_i|=k$ for every $i$. Blocks with different indices may be equal.
+
+\begin{lemma}\label{lem:reg}
+There are exactly $b$ blocks. Every point lies in exactly $r$ blocks, every pair of points in at least $n$ blocks, and every set of three points in at least $\ell$ blocks. Moreover
+\begin{equation}\label{sumf}
+\sum_{y\ne x}f_{xy}=n-1+\eps\quad(x\in\Pts),\qquad F=\tfrac12v(n-1+\eps).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $T$ be a set of $j<4$ points such that every set of $j+1$ points lies in at least $\lambda$ blocks. Counting the pairs $(z,B_i)$ with $T\cup\{z\}\subseteq B_i$, $z\notin T$, shows that $T$ lies in at least $(v-j)\lambda/(k-j)$ blocks. We use
+\begin{align*}
+v-3&=q(k-3)+3(q-1),\\
+(v-2)\ell&=(n-1)(k-2)+2(q-1)\ell,\\
+(v-1)n&=qn(k-1)+(q-1)n .
+\end{align*}
+With $\lambda=1$ for $j=3$, this gives more than $q$ blocks through every three points, so at least $\ell$. Then every pair lies in more than $n-1$ blocks, so in at least $n$. Then every point lies in more than $qn$ blocks, so in at least $r$. Counting incidences, the number of blocks is at least $vr/k=qr=b$. So there are exactly $b$ blocks, and every point lies in exactly $r$ of them. The $r$ blocks through $x$ contain $r(k-1)$ further incidences, so $\sum_{y\ne x}f_{xy}=r(k-1)-n(v-1)=n-1+\eps$.
+\end{proof}
+
+\begin{remark}
+The three fractional parts left out in this proof are $3(q-1)/(k-3)$, $2(q-1)\ell/(k-2)$ and $(q-1)n/(k-1)$. They are at most $1$, so the Sch\"onheim bound of both parameter sets is exactly $b$.
+\end{remark}
+
+\begin{lemma}\label{lem:sumg}
+Let $p=xy$ be a pair of points and $I=I_p$. For every point $z$, including $x$ and $y$, put $\sig(z)=I_z\cap I$ and $g_z=|\sig(z)|-\ell$. Then
+\begin{equation}\label{sumg}
+0\le g_z\le Q+f_p,\qquad \sum_{z\in\Pts}g_z=k(1+f_p),\qquad g_x=g_y=Q+f_p ,
+\end{equation}
+and $\sig(z)\cap\sig(z')\ne\emptyset$ for all points $z,z'$.
+\end{lemma}
+\begin{proof}
+The bounds follow from Lemma~\ref{lem:reg} and $|I|=n+f_p=\ell+Q+f_p$. The sum is $(n+f_p)k-\ell v=k(n-\ell q)+f_pk=k(1+f_p)$. The set $\{x,y,z,z'\}$ has at most four points, so it lies in a block.
+\end{proof}
+
+We call $\sig(z)$ the \emph{signature} of $z$ at the pair $p$.
+
+\section{The incidence matrix and a signed count}\label{sec:matrix}
+
+Let $N$ be the incidence matrix, with a row for each point and a column for each block. Let $E=(f_{xy})$ and $D=(\delta_{ij})$, both with zero diagonal. Write $J$ for all-one matrices and $\one$ for all-one vectors. By Lemma~\ref{lem:reg},
+\begin{equation}\label{gram}
+NN\tran=q^3\,\id+nJ+E,\qquad N\tran N=(k-n)\,\id+nJ+D .
+\end{equation}
+Here $r-n=q^3$ and $k-n=q^3-1+\eps$. The row sums of $D$ are
+\begin{equation}\label{rho}
+\rho=k(r-1)-n(b-1)=\begin{cases} n&(\eps=1),\\ 1-q^3=n-k&(\eps=0).\end{cases}
+\end{equation}
+
+\begin{lemma}\label{lem:spec}
+\begin{enumerate}[label=(\alph*)]
+\item If $w$ is a real vector on the blocks with sum $0$, then $w\tran Dw\le n|w|^2$.
+\item For every set $U$ of $u$ block indices, $d(U)\le nu-(n-\rho)u^2/b$.
+\item $s_{ij}\le2n$ for all $i\ne j$.
+\item If $\eps=1$, then $|w\tran Dw'|\le n|w||w'|$ for all vectors $w,w'$ on the blocks.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) For every vector $y$ on the points, $y\tran Ey\le(n-1+\eps)|y|^2$, because $2y_xy_{x'}\le y_x^2+y_{x'}^2$, the entries of $E$ are nonnegative, and its row sums are $n-1+\eps$. Let $y=Nw$. The sum of the entries of $y$ is $k$ times that of $w$, so it is $0$. By~\eqref{gram},
+\[
+|N\tran y|^2=y\tran NN\tran y\le(q^3+n-1+\eps)|y|^2=k|y|^2 .
+\]
+So $|y|^2=w\tran N\tran y\le|w|\sqrt k\,|y|$, which gives $|Nw|^2\le k|w|^2$. By~\eqref{gram} again, $w\tran Dw=|Nw|^2-(k-n)|w|^2\le n|w|^2$.
+
+(b) Put $w=\one_U-(u/b)\one$. Its sum is $0$ and $|w|^2=u-u^2/b$. Since $D\one=\rho\one$,
+\[
+d(U)=\one_U\tran D\one_U=w\tran Dw+\rho u^2/b\le n(u-u^2/b)+\rho u^2/b .
+\]
+
+(c) For $U=\{i,j\}$, part (b) and $\rho\le n$ give $2\delta_{ij}\le2n$.
+
+(d) Now $N$ is a square matrix and $r=k$. As in (a), $|y\tran Ey|\le n|y|^2$ for every $y$. Since $q^3>n$ and $J$ is positive semidefinite, $NN\tran$ is positive definite by~\eqref{gram}, so $N$ is invertible. From $JN=kJ=NJ$ and $k-n=q^3$ we get $ND=N(N\tran N)-q^3N-nNJ=(NN\tran)N-q^3N-nJN=EN$. So $D=N^{-1}EN$ has the same eigenvalues as $E$. They lie in $[-n,n]$, and $D$ is symmetric.
+\end{proof}
+
+\begin{lemma}[second moment]\label{lem:second}
+\begin{equation}\label{second}
+\sum_{i\ne j}\delta_{ij}^2-\sum_{x\ne y}f_{xy}^2=\begin{cases}0&(\eps=1),\\ q(q+1)n(q^3-q^2-1)&(\eps=0),\end{cases}
+\end{equation}
+where both sums are over ordered pairs.
+\end{lemma}
+\begin{proof}
+Fix a block $B_i$, and let $F_i$ be the sum of $f_p$ over the unordered pairs $p\subseteq B_i$. Counting points of $B_i$, and then ordered pairs of different points of $B_i$, in the other blocks gives
+\[
+\sum_{j\ne i}s_{ij}=k(r-1),\qquad \sum_{j\ne i}s_{ij}(s_{ij}-1)=(n-1)k(k-1)+2F_i .
+\]
+Expanding $(s_{ij}-n)^2$ we obtain $\sum_{j\ne i}\delta_{ij}^2=2F_i+\Lambda$ with
+\[
+\Lambda=(n-1)k(k-1)-(2n-1)k(r-1)+(b-1)n^2=\begin{cases}-n^2&(\eps=1),\\ q^3-1-n(n-1)&(\eps=0).\end{cases}
+\]
+A pair $p$ lies in $n+f_p$ blocks, so $\sum_iF_i=\sum_p(n+f_p)f_p=nF+\sum_pf_p^2$. Adding over $i$, the left side of~\eqref{second} is $2nF+b\Lambda$. Insert~\eqref{sumf}.
+\end{proof}
+
+\begin{proposition}[signed count]\label{prop:signed}
+Put
+\begin{equation}\label{bg}
+(\beta,\gamma)=\begin{cases}\bigl(0,\ n(n+1)\bigr)&(\eps=1),\\ \bigl(-q^3-3q^2,\ 2q^4+2q^3+3q^2-2q-1\bigr)&(\eps=0).\end{cases}
+\end{equation}
+Then, with the first sum over all unordered pairs of points,
+\begin{equation}\label{signed}
+\sum_pd_p=\beta\binom v2+\gamma F+\Rem,
+\end{equation}
+where
+\[
+\Rem=\begin{cases}\frac12\sum_{i\ne j}(2n+\delta_{ij})\,\delta_{ij}(\delta_{ij}-1)&(\eps=1),\\[3pt]
+(n-2)\sum_pf_p(f_p-1)+\frac12\sum_{i\ne j}s_{ij}\,\delta_{ij}(\delta_{ij}+1)&(\eps=0).\end{cases}
+\]
+All terms of $\Rem$ are nonnegative. If $\eps=1$ and $\Rem=0$, then $\delta_{ij}\in\{0,1\}$ for all $i\ne j$.
+\end{proposition}
+\begin{proof}
+An ordered pair $(i,j)$ of different blocks contributes $\delta_{ij}$ to $d_p$ for each of the $\binom{s_{ij}}2$ pairs $p$ in $B_i\cap B_j$. So $\sum_pd_p=\frac12\sum_{i\ne j}s_{ij}(s_{ij}-1)\delta_{ij}$. Write $\delta=\delta_{ij}$ and $s=n+\delta$.
+
+\emph{Point.} We have $s(s-1)\delta=n(n+1)\delta+(2n+\delta)\delta(\delta-1)$, and $\sum_{i\ne j}\delta_{ij}=b\rho=vn=2F$. This gives~\eqref{signed}. Since $\delta\ge-n$ is an integer, $2n+\delta>0$ and $\delta(\delta-1)\ge0$, with equality only for $\delta\in\{0,1\}$.
+
+\emph{Line.} We have $s(s-1)\delta=(n-2)s\delta+s\delta(\delta+1)$, so
+\[
+\sum_pd_p=\tfrac12(n-2)\sum_{i\ne j}(n\delta_{ij}+\delta_{ij}^2)+\tfrac12\sum_{i\ne j}s_{ij}\delta_{ij}(\delta_{ij}+1).
+\]
+By~\eqref{rho}, $\sum_{i\ne j}\delta_{ij}=-b(q^3-1)=-b(q-1)n$. By~\eqref{second} and $2F=vq\ell=q^3\ell n$,
+\[
+\sum_{i\ne j}\delta_{ij}^2=2\sum_pf_p(f_p-1)+q^3\ell n+q\ell n(q^3-q^2-1)=2\sum_pf_p(f_p-1)+q(q^2-1)n^2 .
+\]
+Since $b=qr$ and $r-\ell=q(n-1)=q^2\ell$,
+\[
+-nb(q-1)n+q(q^2-1)n^2=-q(q-1)n^2(r-\ell)=-q^3(q^2-1)n^2 .
+\]
+It remains to check $-\frac12(n-2)q^3(q^2-1)n^2=\beta\binom v2+\gamma F$. With $v=q^2n$ and $2F=q^2n\cdot q\ell$ this is
+\[
+\beta(q^2n-1)+\gamma q(q+1)=-(n-2)n\,q(q^2-1),
+\]
+an identity of polynomials in $q$ that follows by expansion. All terms of $\Rem$ are products of nonnegative factors, because $f_p$ and $\delta_{ij}$ are integers.
+\end{proof}
+
+At $q=3$ and $\eps=0$ the values are $\beta=-54$, $\gamma=236$, $F=702$, and $\beta\binom v2+\gamma F=-200772$.
+
+\section{Tight pairs}\label{sec:tight}
+
+Let $p=xy$ be a tight pair, $I=I_p$, so $|I|=n$ and $0\le g_z\le Q$. Let $S$ consist of $x$, $y$ and the $q-1$ other points with the largest values $g_z$. We fix all choices between equal values once for every unordered pair $p$. So $|S|=\ell$. Put
+\[
+a_z=Q-g_z\ (z\in S),\qquad X=\sum_{z\in S}a_z,\qquad \tau=\#\{z\notin S:g_z>0\},\qquad g_S=\min_{z\in S}g_z .
+\]
+We call $a_z$ the \emph{omission} of $z$: it is the number of blocks of $I$ that do not contain $z$. The omissions of $x$ and $y$ are $0$. Since $k-\ell Q=q+\eps$, Lemma~\ref{lem:sumg} gives
+\begin{equation}\label{tail}
+\sum_{z\notin S}g_z=q+\eps+X,\qquad\text{so}\qquad \tau\le q+\eps+X .
+\end{equation}
+
+\begin{lemma}\label{lem:dp}
+Put $\kappa=\ell^2$ if $\eps=1$ and $\kappa=-q^3$ if $\eps=0$. Then
+\begin{align}
+d_p&=\kappa-2QX+\sum_{z\in S}a_z^2+\sum_{z\notin S}g_z^2,\label{dp}\\
+d_p&\le\kappa-QX+(q+\eps)g_S,\label{dp1}\\
+d_p&\le\kappa-2QX+X^2+(q+\eps+X)^2.\label{dp2}
+\end{align}
+\end{lemma}
+\begin{proof}
+A point $z$ lies in $B_i\cap B_j$ for $|\sig(z)|(|\sig(z)|-1)$ ordered pairs of different indices of $I$. So $d_p=\sum_z(\ell+g_z)(\ell+g_z-1)-n^2(n-1)$. With $\sum_zg_z=k$ this is $\sum_zg_z^2+v\ell(\ell-1)+(2\ell-1)k-n^2(n-1)$. Insert $\sum_{z\in S}g_z^2=\ell Q^2-2QX+\sum_{z\in S}a_z^2$. The constant is
+\[
+\ell Q^2+v\ell(\ell-1)+(2\ell-1)k-n^2(n-1)=\kappa .
+\]
+This proves~\eqref{dp}. For~\eqref{dp1}, use $a_z\le Q-g_S$ for $z\in S$ and $g_z\le g_S$ for $z\notin S$, so that the two sums in~\eqref{dp} are at most $(Q-g_S)X$ and $g_S(q+\eps+X)$. For~\eqref{dp2}, bound each sum of squares by the square of the sum.
+\end{proof}
+
+\begin{definition}\label{def:source}
+A tight pair $p$ is a \emph{source} if $d_p>\beta$.
+The number $d_p-\beta$ is its \emph{surplus}. If $X>0$, we write $h$ for the least positive omission in $S$.
+\end{definition}
+
+\begin{lemma}[sources, $\eps=1$]\label{lem:srcpoint}
+Let $\eps=1$, $q\ge4$, and let $p$ be a tight pair with $d_p\ge0$. Then $X\le3$ if $q=4$, $X\le2$ if $q=5$, and $X\le1$ if $q\ge6$. If $X>0$, then either one point of $S$ has all omissions, so $h=X$, or $q\in\{4,5\}$, $X=2$ and two points of $S$ have omission $1$. For $X>0$, the following bounds hold for $d_p$.
+\begin{equation}\label{srcbound}
+\begin{array}{c|cccc}
+(q,h)&(q,1)&(4,2)&(4,3)&(5,2)\\ \hline
+d_p\le&6\ell&14&2&4
+\end{array}
+\end{equation}
+\end{lemma}
+\begin{proof}
+By~\eqref{dp1} and $g_S\le Q$, $0\le\ell^2-QX+\ell Q$. Since $\ell^2<2Q$ this gives $X<\ell+2$, so $X\le q+2$. By~\eqref{dp2}, $0\le d_p\le2\Pi(X)$ with $\Pi(X)=\ell^2+(\ell-Q)X+X^2$. This is a convex function of $X$, and
+\begin{gather*}
+\Pi(q+2)=-(q+1)(q^2-2q-7),\qquad \Pi(4)=-3(q^2-2q-7),\\
+\Pi(3)=-2q^2+5q+13,\qquad \Pi(2)=-q^2+4q+7 .
+\end{gather*}
+The first two are negative for $q\ge4$, the third for $q\ge5$, the fourth for $q\ge6$. By convexity $\Pi<0$ on $[4,q+2]$, on $[3,q+2]$ and on $[2,q+2]$, respectively. This gives the bounds for $X$. Let $q=4$ and $X=3$. Then $2\Pi(3)=2$. If the omissions are not at one point, then $\sum a_z^2\le5$ instead of the value $9$ used in~\eqref{dp2}, so $d_p\le2-4<0$, a contradiction. So only $X=2$ can be split, as $1+1$.
+
+For the last claim, $2\Pi(1)=6\ell$, and $\Pi(2)\le3\ell$ because $q^2-q-4\ge0$. If $h=1$, then $X\in\{1,2\}$, so $d_p\le6\ell$. If $h\ge2$, then $X=h$, and $2\Pi(2)$ is $14$ for $q=4$ and $4$ for $q=5$, while $2\Pi(3)=2$ for $q=4$.
+\end{proof}
+
+For $\eps=0$ we write $\alpha=4Q$ and $\lambda=(Q-q^3)-d_p$, the \emph{loss} of $p$. Since $\beta=Q-q^3-\alpha$, the surplus is $\alpha-\lambda$, and $p$ is a source if and only if $\lambda<\alpha$.
+
+\begin{lemma}[sources, $\eps=0$]\label{lem:srcline}
+Let $\eps=0$ and let $p$ be a source. Then $\lambda\ge2X(Q-q-X)$. If $q\ge4$, then $X\le3$. If $q=3$, let $u\le u'$ be the omissions of the two points of $S\setminus\{x,y\}$. Then $(u,u')$ is one of the pairs in Table~\ref{tab:three}, with $\tau$ and $\lambda$ bounded as shown there.
+\end{lemma}
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccccccc}
+\toprule
+% CHECK three begin
+$(u,u')$ & $(0,0)$ & $(0,1)$ & $(0,2)$ & $(0,3)$ & $(1,1)$ & $(1,2)$ & $(1,3)$ & $(2,2)$\\
+\midrule
+$X$ & 0 & 1 & 2 & 3 & 2 & 3 & 4 & 4\\
+$\tau\le$ & 3 & 4 & 4 & 2 & 3 & 2 & 2 & 1\\
+$\lambda\ge$ & 0 & 10 & 16 & 18 & 18 & 22 & 34 & 24\\
+% CHECK three end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Sources for line deletion with $q=3$.}\label{tab:three}
+\end{table}
+\begin{proof}
+By~\eqref{dp}, $\lambda=Q+2QX-\sum_{z\in S}a_z^2-\sum_{z\notin S}g_z^2$. As in~\eqref{dp2}, $\lambda\ge Q+2QX-X^2-(q+X)^2=2X(Q-q-X)$. By~\eqref{dp1}, $\lambda\ge Q+QX-qg_S$. With $\lambda<4Q$ and $g_S\le Q$ this gives $QX<(q+3)Q$, so $X\le q+2$.
+
+Let $q\ge4$. The function $2X(Q-q-X)$ is concave in $X$. At $X=4$ and $X=q+2$ it exceeds $4Q$ by $4(q-4)(q+2)$ and $2(q-4)(Q+2q+2)+8$. Both are nonnegative, so $\lambda\ge4Q$ for $4\le X\le q+2$. This is a contradiction, and $X\le3$.
+
+Let $q=3$. Then $X=u+u'\le5$, $g_S=9-u'$, and the values $g_z$ with $z\notin S$ have sum $3+X$ and are at most $9-u'$. If $X=5$, then $u'\ge3$, so $g_S\le6$ and $\lambda\ge9+45-18=36$. If $(u,u')=(0,4)$, the values outside $S$ have sum $7$ and are at most $5$, so their squares have sum at most $25+4$, and $\lambda\ge9+72-16-29=36$. Both cases are impossible. The pairs of Table~\ref{tab:three} remain. Put $T_2=\sum_{z\notin S}g_z^2$. The condition $\lambda<36$ says $T_2>18X-27-u^2-u'^2$. In the order of the table, the right side is $-27,-10,5,18,7,22,35,37$. If $\tau$ values are positive, with sum $3+X$, then $T_2\le(4+X-\tau)^2+\tau-1$. This gives the bounds for $\tau$; for $(1,3)$ the case $\tau=1$ is not possible, since one value would be $7>6$. For the bounds for $\lambda$ use $T_2\le(3+X)^2$, except for $(1,3)$, where the values are at most $6$, so $T_2\le36+1$.
+\end{proof}
+
+\begin{corollary}\label{cor:small}
+Let $p$ be a source, with $q\ge3$ if $\eps=0$ and $q\ge4$ if $\eps=1$. Then every omission is at most $q$, $h\le3$ if $X>0$, and
+\begin{equation}\label{small}
+X+\tau\le Q-2 .
+\end{equation}
+\end{corollary}
+\begin{proof}
+For $\eps=0$ and $q=3$ read this from Table~\ref{tab:three}, where $X+\tau\le6$. In all other cases $q\ge4$ and $X\le3$, and $X+\tau\le q+1+2X\le q+7\le Q-2$ by~\eqref{tail}.
+\end{proof}
+
+In particular $g_z\ge Q-q>0$ for every $z\in S$.
+
+\section{A projective plane at a source}\label{sec:plane}
+
+Let $p=xy$ be a source, with $I$, $S$, $X$ and $\tau$ as before, under the conditions on $q$ of Corollary~\ref{cor:small}. A point $z$ is \emph{short} if $g_z=0$, that is, if its signature has $\ell$ elements. By Corollary~\ref{cor:small} no point of $S$ is short. So there are
+\[
+Z=v-\ell-\tau
+\]
+short points. A set of indices is a \emph{line} if it is the signature of a short point. For a line $L$ let $m_L$ be the number of short points with signature $L$.
+
+\begin{proposition}\label{prop:plane}
+The lines at a source are the lines of a projective plane of order $q$ on the $n$ indices of $I$: there are $n$ lines, every index lies on exactly $\ell$ lines, two different lines meet in exactly one index, and two different indices lie on exactly one line. Moreover
+\begin{equation}\label{mL}
+m_L\ge Q+\eps-\tau\qquad\text{for every line }L .
+\end{equation}
+\end{proposition}
+\begin{proof}
+For $i\in I$ let $t_i=\sum_{L\ni i}m_L$ be the number of short points in $B_i$. The nonshort points are those of $S$ and $\tau$ others, so
+\begin{equation}\label{load}
+t_i\ge k-\ell-\tau=q^3+\eps+(Q-1-\tau).
+\end{equation}
+
+\emph{Step 1: few lines with the same loads.} The vector $(t_i)_{i\in I}$ is a combination of the indicator vectors of the lines with coefficients $m_L>0$. By Carath\'eodory's theorem for cones, it is also a combination $\sum_{L\in\mathcal L}w_L\one_L$ with $w_L>0$, where $\mathcal L$ is a set of lines with linearly independent indicator vectors. So $|\mathcal L|\le n$. Since every line has $\ell$ elements, $\ell\sum_{\mathcal L}w_L=\sum_it_i=\ell Z$, so $\sum_{\mathcal L}w_L=Z$.
+
+\emph{Step 2: no weight is large.} Let $M\in\mathcal L$. Every line meets $M$, by Lemma~\ref{lem:sumg}. So
+\[
+\sum_{i\in M}t_i=\sum_{L\in\mathcal L}w_L|L\cap M|\ge Z+qw_M .
+\]
+On the other hand, the $\ell$ blocks of $M$ have $\ell k$ incidences, and every point $z$ lies in $|\sig(z)\cap M|$ of them. So $\sum_{i\in M}t_i=\ell k-\sum|\sig(z)\cap M|$, where the sum is over the $\ell+\tau$ nonshort points. Together, with $\ell k-v=k$,
+\[
+qw_M\le k-\sum_{z\text{ not short}}\bigl(|\sig(z)\cap M|-1\bigr).
+\]
+All terms of the last sum are nonnegative, because $M$ is the signature of a point. A point $z\in S$ misses at most $a_z$ indices of $M$, so the terms with $z\in S$ have sum at least $\ell q-X$. Since $k-\ell q=q^3+\eps$, we get $qw_M\le q^3+\eps+X$.
+
+\emph{Step 3: every index lies on at least $\ell$ lines of $\mathcal L$.} If an index $i$ is on at most $q$ of them, then $t_i\le q^3+\eps+X$. By~\eqref{load} this gives $Q-1-\tau\le X$, against~\eqref{small}.
+
+\emph{Step 4: the plane.} The number of incidences between $I$ and $\mathcal L$ is $\ell|\mathcal L|\le\ell n$, and at least $\ell n$ by Step~3. So $|\mathcal L|=n$, and every index is on exactly $\ell$ lines of $\mathcal L$. For $M\in\mathcal L$, $\sum_{L\ne M}|L\cap M|=\ell(\ell-1)=n-1$, and all $n-1$ terms are at least $1$. So two different lines of $\mathcal L$ meet in exactly one index, and no pair of indices is on two of them. Since $n\binom\ell2=\binom n2$, every pair of indices is on exactly one line of $\mathcal L$.
+
+\emph{Step 5: there are no other lines.} Let $K$ be a line. It has two indices, and they lie on a line $M\in\mathcal L$. If $K\ne M$, choose $i\in M\setminus K$. The $\ell$ lines of $\mathcal L$ through $i$ all meet $K$, and they meet each other only in $i\notin K$. One of them is $M$, which has two indices in $K$. So $|K|\ge\ell+1$, a contradiction. So $K=M\in\mathcal L$.
+
+\emph{The number $m_L$.} Every short point with a signature other than $L$ meets $L$ in one index. As in Step~2, but with the numbers $m_L$ themselves,
+\[
+k=\ell k-v=\sum_{z\in\Pts}\bigl(|\sig(z)\cap L|-1\bigr)\le q\,m_L+q(\ell+\tau).
+\]
+So $m_L\ge k/q-\ell-\tau=Q+\eps/q-\tau$. As $m_L$ is an integer, \eqref{mL} follows.
+\end{proof}
+
+\begin{remark}[sources of the argument]\label{rem:plane}
+The idea to recover a plane from the short signatures is from~\cite{P}, where it is proved with fractional matchings. It goes back to a theorem of F\"uredi~\cite{Furedi81}: \emph{if a hypergraph is intersecting and its largest edges have $\ell\ge3$ elements, then $\nu^*\le\ell-1$, or it is a projective plane of order $\ell-1$.} If $X=0$, we can use this theorem directly. Then every index $i\in I$ satisfies $t_i\le k-\ell$, so the weights $m_L/(k-\ell)$ form a fractional matching of total weight
+\[
+\frac{v-\ell-\tau}{k-\ell}=q+\frac{Q-1-\tau}{k-\ell}>q .
+\]
+If $X>0$, the numbers $t_i$ can be larger, and this simple estimate is not always sufficient.
+
+Steps~1 to~4 above follow the pattern of the proof of Theorem~5.4 in Frankl and F\"uredi~\cite{FranklFuredi}, for pairwise intersections of size at least $1$: choose a subfamily with at most as many sets as elements, count the loads on one set, and compare with an element of small degree. The difference is that here the loads $t_i$ are not constant, and they are controlled by $X$ and $\tau$.
+
+F\"uredi~\cite[Theorem~(2.5)]{Furedi90} also has a form without a condition on the size of the edges: \emph{if an intersecting hypergraph on $q^2+q+1$ vertices does not contain a projective plane of order $q$, then $\nu^*\le q+(q-1)/(q^2+q-1)$.} We do not use it. Our lines have only $q+1$ elements, and for them the bound $q$ in~\cite{Furedi81} is stronger.
+\end{remark}
+
+\section{The overlap lemma}\label{sec:overlap}
+
+\begin{proposition}[overlap lemma]\label{prop:overlap}
+Let $q\ge3$ if $\eps=0$ and $q\ge4$ if $\eps=1$. Let $xy$ be a source with selected set $S$, and let $w\in S$ have a positive omission. Then both pairs $xw$ and $yw$ are positive.
+\end{proposition}
+\begin{proof}
+Put $a=a_w$. By Corollary~\ref{cor:small}, $1\le a\le q$, and $a\le X$. The points $x$ and $y$ have omission $0$, so $w\ne x,y$. The situation is symmetric in $x$ and $y$, so it is enough to consider $xw$. Suppose that $xw$ is tight. Write
+\[
+I=I_{xy},\quad R=I_{xw},\quad U=I\cap R,\quad W=I\setminus R,\quad V=R\setminus I .
+\]
+Then $|I|=|R|=n$, $|U|=n-a$ and $|W|=|V|=a$. In this proof, $\sig(z)$, short points, lines and $m_L$ always refer to the source $xy$. For the pair $xw$ put $g'_z=|I_z\cap R|-\ell$. By Lemma~\ref{lem:sumg}, $g'_z\ge0$ and $\sum_zg'_z=k$.
+
+\emph{The budget.} Compare $|I_z\cap R|$ with $|I_z\cap I|$ for $z\in S$. For $x$ both are $n$. For $w$ the number rises by $a$, for $y$ it falls by $a$. For each of the other $\ell-3$ points it falls by at most $|W|=a$. So $\sum_{z\in S}g'_z\ge\ell Q-X-(\ell-3)a$, and since $k-\ell Q=q+\eps$,
+\begin{equation}\label{budget}
+\sum_{z\notin S}g'_z\le H:=q+\eps+X+(q-2)a .
+\end{equation}
+
+\emph{Eligible lines.} Let $i\in W$. A line $L$ is \emph{eligible at $i$} if $L\cap W=\{i\}$. Each of the $a-1$ other indices of $W$ is on one line through $i$, so at least $\ell-a+1$ lines are eligible at $i$. Let $z$ be a short point with signature $L$, where $L$ is eligible at $i$. Then $z\notin S$, exactly $q$ indices of $\sig(z)=L$ are in $U$, and so $g'_z=|I_z\cap V|-1$. We call $z$ a \emph{witness} if $g'_z=0$, that is, if $z$ lies in exactly one block with index in $V$.
+
+\emph{At most one eligible line at $i$ has a witness.} Let $z$ be a witness with signature $L$, and let $j$ be its only index in $V$. Let $u$ be a short point whose signature is another line $L'$ through $i$. Some block contains $x,w,z,u$. Its index is in $R$. It is not in $U$, because $\sig(z)\cap\sig(u)=\{i\}$ and $i\notin R$. So it is in $V$, and it is $j$. This shows that $B_j$ contains all short points whose signature is a line through $i$ other than $L$.
+
+Suppose that another line $L'$, eligible at $i$, also has a witness $z'$. Then $z'\in B_j$, so $j$ is also the only index of $z'$ in $V$. We apply the last paragraph to $z$ and to $z'$: all short points of $B_i$ are in $B_j$. The point $x$ is also in $B_i\cap B_j$ and it is not short. By~\eqref{load}, and by $\tau\le Q-3$ from~\eqref{small} with $X\ge1$,
+\[
+s_{ij}\ge k-\ell-\tau+1\ge k-n+4=2n+(q-3)n+4+\eps>2n .
+\]
+Since $i\ne j$, this contradicts Lemma~\ref{lem:spec}(c).
+
+\emph{The count.} So for each of the $a$ indices $i\in W$ at least $\ell-a$ eligible lines have no witness. Lines counted at different indices are different, because an eligible line meets $W$ in one index only. A short point has only one signature. So by~\eqref{mL} there are at least $a(\ell-a)(Q-\tau)$ short points on these lines, all outside $S$, and each has $g'_z\ge1$. By~\eqref{budget}, $a(\ell-a)(Q-\tau)\le H$. But $a(\ell-a)=q+(a-1)(q-a)\ge q$, and $Q-\tau\ge X+2$ by~\eqref{small}. So
+\[
+a(\ell-a)(Q-\tau)-H\ge q(X+2)-H=q-\eps+X+(q-2)(X-a)>0,
+\]
+a contradiction.
+\end{proof}
+
+\begin{remark}
+The lemma holds for every $w\in S$ with a positive omission. Below we use only one such $w$ for each source, and always one with the least positive omission $h$. The estimates in Sections~\ref{sec:line3} and~\ref{sec:transfer} need this choice.
+\end{remark}
+
+\section{Cores and transfers}\label{sec:charge}
+
+In this section $q\ge3$ if $\eps=0$ and $q\ge4$ if $\eps=1$. Every source gives its surplus $d_p-\beta$ to positive pairs. The rule depends on $X$.
+
+\subsection{Cores}
+A \emph{core} is a set $I=I_p$, where $p$ is a source with $X=0$. We need a bound for its surplus. Put
+\[
+\alpha=\begin{cases}2n&(\eps=1),\\4Q&(\eps=0).\end{cases}
+\]
+
+\begin{lemma}\label{lem:coredev}
+If $\eps=1$, then $d_p\le2n$ for every source $p$. In both cases the surplus of a source with $X=0$ is at most $\alpha$.
+\end{lemma}
+\begin{proof}
+Let $\eps=0$ and $X=0$. Then $\lambda\ge0$ by Lemma~\ref{lem:srcline}, so the surplus $\alpha-\lambda$ is at most $\alpha$.
+
+Let $\eps=1$, let $p$ be a source, and let $L$ be a line at $p$. All signatures meet $L$, so the $\ell$ blocks of $L$ contain all points. Let $e_z\ge1$ be the number of these blocks that contain $z$. Then $\sum_z(e_z-1)=\ell k-v=k=qn+1$. Let $n-\eta$ points have $e_z=\ell$. They contribute $q(n-\eta)\le qn+1$ to this sum, so the integer $\eta$ is nonnegative. The other points have $e_z\le q$ and $\sum(e_z-1)=1+q\eta$. Therefore
+\[
+d(L)=\sum_ze_z(e_z-1)-n\ell(\ell-1)\le-\eta\,\ell q+q(1+q\eta)=q(1-\eta).
+\]
+If $\eta\ge1$, then $d(L)\le0$. If $\eta=0$, then exactly one of the other points has $e_z=2$, the rest have $e_z=1$, and $d(L)=2$. So $d(L)\le2$ for each of the $n$ lines. Each ordered pair of different indices of $I$ is on exactly one line, so $d_p=\sum_Ld(L)\le2n$.
+\end{proof}
+
+\begin{lemma}\label{lem:cores}
+Let $I=I_p$ be a core, and let $S$ be the selected set of $p$.
+\begin{enumerate}[label=(\alph*)]
+\item $S$ is the set of all points that lie in every block of $I$. It has $\ell$ points. Every other point lies in at most $2q+1$ blocks of $I$, and $\sum_{z\notin S}g_z=q+\eps$.
+\item If $p'\subseteq S$ is a tight pair, then $I_{p'}=I$, and $p'$ is a source with the same selected set $S$ and the same surplus.
+\item Two different cores have at most $2q+1$ common indices, and their common sets are different.
+\item $S$ contains at least one positive pair.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) All points of $S$ have omission $0$. By~\eqref{tail} the values $g_z$ outside $S$ have sum $q+\eps<Q$. So $|\sig(z)|\le\ell+q+\eps$ for $z\notin S$, which is less than $n$. For $\eps=0$ this is the claim. For $\eps=1$ suppose that $g_z=q+1$ for one $z\notin S$. Then all other values outside $S$ are $0$, and $d_p=\ell^2+\ell^2>2n$ by~\eqref{dp}, against Lemma~\ref{lem:coredev}.
+
+(b) $I\subseteq I_{p'}$ and both sets have $n$ elements.
+
+(c) Let $I$ and $I'$ be different cores with common sets $S$ and $S'$. If $S=S'$, then a pair $p'$ that defines $I'$ is a tight pair in $S$, and $I'=I$ by (b). So $S\ne S'$, and there is a point $z\in S'\setminus S$. It lies in all blocks of $I'$ and in at most $2q+1$ blocks of $I$.
+
+(d) The points of $S$ have $\ell(r-n)=\ell q^3$ incidences with the $b-n$ blocks outside $I$. Since $b-n=q^2n-q^2-1=\ell q^3-1$, some block outside $I$ contains two points of $S$. This pair lies in at least $n+1$ blocks.
+\end{proof}
+
+We call $S$ the \emph{common set} of the core. It has $\mu=\binom\ell2$ pairs.
+
+\subsection{The charging rule}\label{sec:rule}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Cores.} Let $p_0\ge1$ be the number of positive pairs in the common set of a core. The $\mu-p_0$ tight pairs of the common set are sources with the same surplus. Their total surplus is divided equally among the $p_0$ positive pairs. We do this once for each core.
+\item \emph{Transfers.} Let $xy$ be a source with $X>0$. We choose one $w\in S$ with the least positive omission $h$, and fix this choice once for the unordered pair $xy$. We send half of the surplus to $xw$ and half to $yw$. Both pairs are positive by Proposition~\ref{prop:overlap}. We say that $xy$ \emph{selects} $w$.
+\end{enumerate}
+
+By Lemma~\ref{lem:coredev}, a positive pair receives from a core that contains it in its common set at most
+\begin{equation}\label{coreshare}
+\alpha\Bigl(\frac{\mu}{p_0}-1\Bigr)\le J_0:=(\mu-1)\alpha .
+\end{equation}
+For a positive pair $p$ let $j_p$ be the total that it receives, and $j_*$ the part that comes from transfers. A tight pair that is not a source has $d_p\le\beta$. So
+\begin{equation}\label{balance}
+\sum_pd_p\ \le\ \beta\cdot\#\{\text{tight pairs}\}+\sum_{f_p>0}(d_p+j_p).
+\end{equation}
+
+\subsection{What a positive pair can receive}
+Let $ab$ be a positive pair and $f=f_{ab}$. A transfer to $ab$ comes from a source $ay$ that selects $b$, or from a source $by$ that selects $a$. We call $y$ the \emph{third point} of the transfer.
+
+\begin{lemma}\label{lem:third}
+\begin{enumerate}[label=(\alph*)]
+\item Different transfers to $ab$ have different third points.
+\item The third point of a transfer with least positive omission $h$ lies in exactly $n-h\ge n-3$ blocks of $I_{ab}$.
+\item The number of transfers to $ab$ is at most $\dfrac{k-2Q+(k-2)f}{Q-3}$.
+\item If the common sets of two different cores contain $ab$, then $f\ge Q-q$.
+\item If the common set of a core contains $ab$ and there is also a transfer to $ab$, then $f\ge Q-q-3$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $ay$ is a source that selects $b$, then $by$ is positive by Proposition~\ref{prop:overlap}, so it is not a source. So a point $y$ cannot be the third point both for a source $ay$ and for a source $by$.
+
+(b) The omission of $b$ at the source $ay$ is $n-|I_{ay}\cap I_b|$, and $I_{ay}\cap I_b=I_{ab}\cap I_y$. Use $h\le3$.
+
+(c) At the pair $ab$ the third point has $g_y=n-h-\ell\ge Q-3$. By~\eqref{sumg} the values $g_z$ with $z\ne a,b$ have sum $k(1+f)-2(Q+f)$.
+
+(d) Let $I$ and $I'$ be the cores. Then $n+f=|I_{ab}|\ge|I\cup I'|\ge2n-(2q+1)$.
+
+(e) Let $S$ be the common set of the core $I$, and let $ay$ be a source that selects $b$. If $y\in S$, then $I_{ay}=I$ by Lemma~\ref{lem:cores}(b), so $b$ has omission $0$ at $ay$, a contradiction. So $y\notin S$, and $y$ lies in at most $2q+1$ blocks of $I$. It lies in at least $n-3$ blocks of $I_{ab}$, and only $f$ of them are not in $I$. So $f\ge n-3-(2q+1)$.
+\end{proof}
+
+\begin{lemma}[one more block]\label{lem:onecore}
+Let $f=1$, let the common set $S$ of a core $I$ contain $ab$, and let $I_{ab}=I\cup\{e\}$. Put $u=|B_e\cap S|$. Then $2\le u\le\ell$, the number $p_0$ of positive pairs in $S$ is at least $\binom u2$, and
+\[
+\sum_{i\in I}\delta_{ie}\le(u-1)Q-1+\eps(q+2).
+\]
+\end{lemma}
+\begin{proof}
+The points $a$ and $b$ are in $B_e\cap S$. Every pair in $B_e\cap S$ lies in the $n+1$ blocks $B_i$ with $i\in I\cup\{e\}$, so it is positive. Count the incidences of the points of $B_e$ with the blocks of $I$. The $u$ points of $B_e\cap S$ have $n$ each. By Lemma~\ref{lem:cores}(a) the others have together at most $(k-u)\ell+q+\eps$. So the sum is at most $un+(k-u)\ell+q+\eps-n^2$. Now use $n-\ell=Q$ and $k\ell-n^2=n(n-1)+\eps\ell-n^2=-n+\eps\ell$.
+\end{proof}
+
+\begin{lemma}[confinement]\label{lem:confine}
+Let $q\ge4$ and $f=1$, and let $ay$ be a source with $X>0$ that selects $b$. Let $S$ be the selected set of $ay$. Then the third points of all transfers to $ab$ lie in $S\setminus\{a,b\}$. So there are at most $q-1$ transfers to $ab$.
+\end{lemma}
+\begin{proof}
+Let $h$ be the omission of $b$ at $ay$. Then $|I_{ay}\cap I_{ab}|=n-h$, so $h+1$ indices of $I_{ab}$ are not in $I_{ay}$. Let $y'$ be a third point, with least positive omission $h'$. It lies in $n-h'$ blocks of $I_{ab}$, so in at least $n-h'-h-1\ge n-7$ blocks of $I_{ay}$. If $y'\notin S$, then by~\eqref{tail} it lies in at most $\ell+q+\eps+X\le2q+5$ blocks of $I_{ay}$. But $n-7-(2q+5)=q^2-q-11=(q-4)(q+3)+1>0$. So $y'\in S$. The set $S\setminus\{a,b\}$ has $q-1$ points. Use Lemma~\ref{lem:third}(a).
+\end{proof}
+
+\section{Line deletion}\label{sec:line}
+
+In this section $\eps=0$ and $q\ge3$. So $\alpha=4Q$, $\beta=-q^3-3Q$, $J_0=4Q(\mu-1)$, and
+\begin{equation}\label{gammaJ}
+\gamma=J_0+6Q-2+(q-1)^2 .
+\end{equation}
+We prove for every positive pair $p$ that
+\begin{equation}\label{lineineq}
+d_p+j_p<\beta+\gamma f_p .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thmB} from~\eqref{lineineq}]
+Since $F>0$, there is a positive pair. By~\eqref{balance} and~\eqref{lineineq}, $\sum_pd_p<\beta\binom v2+\gamma F$. This contradicts Proposition~\ref{prop:signed}.
+\end{proof}
+
+\subsection{Bounds for the charges}\label{sec:linebounds}
+Each half of the surplus in a transfer is at most $n$. For $q=3$, Table~\ref{tab:three} gives $\lambda\ge10$ if $X>0$, so $(36-\lambda)/2\le13=n$. For $q\ge4$ we have $1\le X\le3$. The function $2X(Q-q-X)$ is concave, and its value at $X=3$ is not less than its value at $X=1$, because $4(Q-q)\ge16$. So $\lambda\ge2(Q-q-1)$ and $(4Q-\lambda)/2\le Q+q+1=n$. By Lemma~\ref{lem:third}(c),
+\begin{equation}\label{jstar}
+j_*\le\frac{n\,[\,k-2Q+(k-2)f_p\,]}{Q-3}.
+\end{equation}
+
+\begin{lemma}\label{lem:corecount}
+Let $ab$ be a positive pair, and let $c$ be the number of cores whose common set contains $ab$. If $f=f_{ab}\ge6$, then $c\le f/2$. If $f<6$, then $c\le1$.
+\end{lemma}
+\begin{proof}
+Let $c\ge2$. By Lemma~\ref{lem:third}(d), $f\ge Q-q\ge6$. By~\eqref{sumf}, $f\le n-1$.
+
+\emph{Private points.} Suppose that a point $z\ne a,b$ is in the common sets of two of these cores, $I$ and $I'$. Then $I\cup I'\subseteq I_{az}$, so $f_{az}\ge Q-q$ as in Lemma~\ref{lem:third}(d). The sum of $f_{az}$ over $z\ne a,b$ is $n-1-f\le Q+q-(Q-q)=2q<2(Q-q)$. So there is at most one such point $z$. Each common set has $\ell-2\ge2$ points other than $a,b$. So each of the $c$ common sets contains a point, different from $a$ and $b$, that is in none of the other $c-1$ common sets.
+
+\emph{Count.} Let $I_1,\dots,I_c$ be the cores and $z_1,\dots,z_c$ such points. Fix $i$. For $j\ne i$ the points $z_j$ are different and not in the common set of $I_i$, and $|I_i\cap I_j|\le|I_i\cap I_{z_j}|$. By Lemma~\ref{lem:cores}(a), $\sum_{j\ne i}|I_i\cap I_j|\le(c-1)\ell+q$. All $I_i$ are subsets of $I_{ab}$, which has $n+f$ elements. By the Cauchy--Schwarz inequality for the number of cores that contain a given index,
+\[
+\frac{c^2n^2}{n+f}\le\sum_{i,j}|I_i\cap I_j|\le c\,[\,n+(c-1)\ell+q\,],\qquad\text{so}\qquad c\Bigl(\frac{n^2}{n+f}-\ell\Bigr)\le n-1 .
+\]
+
+Let $q\ge4$. Since $f<n$, we have $c\,(n/2-\ell)<n-1$. This gives $c\le4$, because $4(n/2-\ell)\ge n-1$ is the same as $q^2-3q-2\ge0$. As $f\ge Q-q\ge12$, $c\le f/2$.
+
+Let $q=3$. Then $6\le f\le12$ and $c\bigl(\frac{169}{13+f}-4\bigr)\le12$, and the bracket is positive. If $c>f/2$, then $f\bigl(\frac{169}{13+f}-4\bigr)<24$, that is, $-4f^2+93f-312<0$. But this concave function of $f$ is $102$ at $f=6$ and $228$ at $f=12$, a contradiction.
+\end{proof}
+
+\subsection{Two functions of the excess}
+Let $p$ be a positive pair with excess $f$. In the case $\eps=0$, $n-\rho=k$. By Lemma~\ref{lem:spec}(b), and since $k/b>1/\ell$ (this is the same as $k>q$),
+\[
+d_p\le n(n+f)-\frac kb(n+f)^2<n(n+f)-\frac{(n+1)^2}\ell .
+\]
+Define
+\begin{align*}
+H_0(f)&=\ell\,[\,\beta+\gamma f-n(n+f)\,]+(n+1)^2,\\
+R_0(f)&=(Q-3)H_0(f)-\ell n\,[\,k-2Q+(k-2)f\,].
+\end{align*}
+Both are affine in $f$. We have $\beta+\gamma f-d_p>H_0(f)/\ell$. So~\eqref{lineineq} holds if $j_p\le H_0(f)/\ell$. By~\eqref{jstar} it also holds if the charge from cores is at most $R_0(f)/(\ell(Q-3))$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ll}
+\toprule
+Expression & Coefficients of $1,(q-3),(q-3)^2,\dots$\\
+\midrule
+% CHECK rows begin
+$H_0(1)-\ell(q-1)n$ & 92, 270, 230, 86, 15, 1\\
+$H_0(2)-\ell J_0$ & 368, 579, 350, 105, 16, 1\\
+$R_0(2)$ & 1588, 8411, 11859, 7844, 2849, 588, 65, 3\\
+$R_0(3)-\ell(Q-3)J_0$ & 696, 7208, 11102, 7524, 2757, 573, 64, 3\\
+$R_0(6)-3\ell(Q-3)J_0$ & 2340, 14903, 20939, 13488, 4775, 970, 107, 5\\
+$2(R_0(3)-R_0(2))-\ell(Q-3)J_0$ & 2536, 8898, 10594, 6284, 2110, 412, 44, 2\\
+% CHECK rows end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Six polynomials in $q$, expanded at $q=3$. All coefficients are positive, so all six are positive for $q\ge3$.}\label{tab:rows}
+\end{table}
+
+\subsection{\texorpdfstring{Proof of \eqref{lineineq} for $f\ge2$}{Proof for f at least 2}}
+We use Table~\ref{tab:rows}, Lemma~\ref{lem:corecount}, and Lemma~\ref{lem:third}(e), where $Q-q-3\ge3$.
+
+\emph{$f=2$.} There is at most one core. If there is one, there is no transfer, and $J_0<H_0(2)/\ell$ by row~2. If there is none, use $R_0(2)>0$ (row~3).
+
+\emph{$3\le f\le5$.} There is at most one core. By row~4, $R_0(3)>\ell(Q-3)J_0$, and by row~6, $R_0$ is increasing. So $R_0(f)>\ell(Q-3)J_0$.
+
+\emph{$f\ge6$.} The charge from cores is at most $cJ_0\le\frac f2J_0$. By row~5, $R_0(6)>\frac62\ell(Q-3)J_0$, and by row~6 the slope of $R_0$ is more than $\frac12\ell(Q-3)J_0$. So $R_0(f)>\frac f2\ell(Q-3)J_0$.
+
+\subsection{\texorpdfstring{Proof of \eqref{lineineq} for $f=1$, with a core}{Proof for f=1, with a core}}
+There is exactly one core and no transfer. We use Lemma~\ref{lem:onecore}. Since $d(I)\le Q-q^3$ and $I_p=I\cup\{e\}$,
+\[
+d_p+j_p\le Q-q^3+2\,[\,(u-1)Q-1\,]+4Q\Bigl(\frac\mu{p_0}-1\Bigr).
+\]
+We claim that the right side is at most $Q-q^3+2(Q-1)+J_0$. For $u=2$ this is clear, because $p_0\ge1$. For $u\ge3$ we have $p_0\ge3$, and
+\[
+J_0-4Q\Bigl(\frac\mu{p_0}-1\Bigr)=4Q\mu\Bigl(1-\frac1{p_0}\Bigr)\ge2Q\mu\ge2Q(u-2),
+\]
+since $\mu\ge\ell-2\ge u-2$. By~\eqref{gammaJ} and $\beta=Q-q^3-4Q$ we have $\beta+\gamma=Q-q^3+2(Q-1)+J_0+(q-1)^2$, which is larger.
+
+\subsection{\texorpdfstring{Proof of \eqref{lineineq} for $f=1$, without a core}{Proof for f=1, without a core}}\label{sec:line3}
+Let $q\ge4$. If there is a transfer, there are at most $q-1$ of them by Lemma~\ref{lem:confine}, and each brings at most $n$. So $j_p\le(q-1)n<H_0(1)/\ell$ by row~1. If there is no transfer, then $j_p=0<H_0(1)/\ell$ by row~1, also for $q=3$.
+
+Let $q=3$ and let there be a transfer to $p=ab$. Among all these transfers choose one with the smallest least positive omission $h$. Let it come from the source $ay$, with selected set $S$ and total omission $X$. At most two third points lie in $S\setminus\{a,b\}$. Let $y'$ be another third point, with least positive omission $h'$. As in the proof of Lemma~\ref{lem:confine}, it lies in at least $n-h'-h-1$ blocks of $I_{ay}$, so its excess at $ay$ is at least $Q-h'-h-1\ge5-h$. The sum of these excesses is at most $3+X$ by~\eqref{tail}. Each transfer comes from a source whose omissions are $0$ or at least $h$, and brings $(36-\lambda)/2$ with $\lambda$ bounded by Table~\ref{tab:three}. This gives Table~\ref{tab:trans}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+$h$ & $3+X\le$ & number of transfers $\le$ & one transfer $\le$ & total $\le$\\
+\midrule
+% CHECK trans begin
+1 & 7 & $2+\lfloor7/4\rfloor=3$ & 13 & 39\\
+2 & 7 & $2+\lfloor7/3\rfloor=4$ & 10 & 40\\
+3 & 6 & $2+\lfloor6/2\rfloor=5$ & 9 & 45\\
+% CHECK trans end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Transfers to a pair of excess $1$ for line deletion with $q=3$.}\label{tab:trans}
+\end{table}
+
+At $q=3$, $H_0(1)/\ell=49$. So~\eqref{lineineq} holds in all cases, and Theorem~\ref{thmB} is proved.\qed
+
+\section{Point deletion for \texorpdfstring{$q\ge4$}{q at least 4}}\label{sec:point}
+
+In this section $\eps=1$ and $q\ge4$. So $r=k$, $b=v$, $\beta=0$, $\gamma=n(n+1)$, $\alpha=2n$, $\rho=n$, and $F=vn/2$. By~\eqref{sumf}, $f_p\le n$ for every pair.
+
+\begin{proposition}\label{prop:pointcap}
+For every positive pair $p$, $d_p+j_p\le\gamma f_p$. The inequality is strict if $f_p\ge2$ or if there is a transfer to $p$.
+\end{proposition}
+
+We first show how the theorem follows. The proof of the proposition is in Sections~\ref{sec:pf2} to~\ref{sec:transfer}.
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thmA} for $q\ge4$}{Proof of Theorem 1.1 for q at least 4}}\label{sec:pointend}
+By Proposition~\ref{prop:signed}, \eqref{balance} and Proposition~\ref{prop:pointcap},
+\[
+\gamma F+\Rem=\sum_pd_p\le\sum_{f_p>0}(d_p+j_p)\le\gamma F .
+\]
+Since $\Rem\ge0$, equality holds throughout and $\Rem=0$.
+Thus every positive pair has excess one, and there are $F$ positive
+pairs. By Proposition~\ref{prop:signed}, all $\delta_{ij}$ are $0$ or $1$.
+
+Fix any tight pair $p=xy$ and write $I=I_p$. Since all $\delta_{ij}$ are nonnegative, $d_p\ge0$.
+Lemma~\ref{lem:srcpoint} gives $X\le3$.
+For $i\in I$ define $\pi_i=\sum_{j\in I}\delta_{ij}$.
+Counting each point of $B_i$ in the other blocks indexed by $I$,
+and using~\eqref{sumg} with $f_p=0$, gives
+\[
+ 0\le\pi_i
+ =qk-n(n-1)+\sum_{z\in B_i}g_z
+ =\ell-\sum_{z\notin B_i}g_z.
+\]
+All these $g_z$ are nonnegative. If a selected point $w\in S$
+were omitted from $B_i$, its omission $a_w$ would satisfy
+$a_w\le X\le3$, whence $g_w=Q-a_w\ge Q-3$. It would follow that
+\[
+ 0\le\pi_i\le\ell-(Q-3)=q+4-q^2<0
+ \qquad(q\ge4).
+\]
+This contradiction shows that every selected point lies in every
+block of $I$. Consequently $X=0$, and~\eqref{dp} gives
+$d_p\ge\ell^2>0$. So $p$ is a source with $X=0$, and it lies
+in the common set of the core $I_p$.
+
+By Lemma~\ref{lem:cores}(d) each common set contains a positive pair. By Lemma~\ref{lem:third}(d) a pair of excess $1$ is in the common set of at most one core. So there are at most $F$ cores, and each common set contains at most $\mu-1$ tight pairs. So
+\[
+\binom v2-F\le(\mu-1)F,\qquad\text{that is,}\qquad v-1\le\mu n .
+\]
+But $v-1=q^2n+q-1>\mu n$, because $\mu=q(q+1)/2<q^2$. This contradiction proves $C(v,k,4)\ge b+1$.\qed
+
+\subsection{\texorpdfstring{Proof of Proposition~\ref{prop:pointcap} for $f\ge2$}{Proof of the proposition for f at least 2}}\label{sec:pf2}
+By Lemma~\ref{lem:spec}(b), $d_p\le n(n+f)$, so
+\begin{equation}\label{pointspec}
+\gamma f-d_p\ge n^2(f-1).
+\end{equation}
+
+\emph{Transfers.} By~\eqref{srcbound} a transfer brings at most $3\ell$. By Lemma~\ref{lem:third}(c), and since $k-2Q<qn$, $k-2<qn$, $q\ell=n-1$ and $Q-3\ge13$,
+\[
+j_*\le\frac{3\ell\,[\,k-2Q+(k-2)f\,]}{Q-3}<n^2\cdot\frac{3(f+1)}{13}.
+\]
+
+\emph{Cores.} By~\eqref{coreshare} a core brings at most $2n(\mu-1)=n(q^2+q-2)<n^2$. Let $c$ be the number of cores whose common set contains $p$. All these cores are subsets of $I_p$, which has $n+f\le2n$ elements, and two of them have at most $2q+1$ common elements. If $c\ge1$, the Cauchy--Schwarz inequality gives
+\[
+\frac{c^2n^2}{2n}\le cn+c(c-1)(2q+1),\qquad\text{so}\qquad c\le\frac{n-(2q+1)}{n/2-(2q+1)}\le8 .
+\]
+The last step uses $2q+1\le3n/7$, which holds because $3n-7(2q+1)=(q-4)(3q+1)\ge0$. By Lemma~\ref{lem:third}(d), $c\ge2$ needs $f\ge Q-q\ge12$. By Lemma~\ref{lem:third}(e), a core and a transfer together need $f\ge Q-q-3\ge9$.
+
+\emph{Comparison.} Divide by $n^2$ and compare with $f-1$ in~\eqref{pointspec}.
+\begin{itemize}
+\item No core: $3(f+1)/13<f-1$ for $f\ge2$.
+\item One core, no transfer: less than $1\le f-1$.
+\item One core and transfers: less than $1+3(f+1)/13\le f-1$ for $f\ge3$.
+\item Two or more cores: less than $8+3(f+1)/13\le f-1$ for $f\ge12$. At $f=12$ both sides are $11$.
+\end{itemize}
+In every case $d_p+j_p<\gamma f$.
+
+\subsection{\texorpdfstring{Proof of Proposition~\ref{prop:pointcap} for $f=1$, without a transfer}{Proof of the proposition for f=1, without a transfer}}
+If $p$ receives nothing, \eqref{pointspec} gives $d_p\le\gamma$. Otherwise $p$ is in the common set of exactly one core $I$. By Lemma~\ref{lem:onecore} with $\eps=1$, and since $(u-1)Q+q+1=n+(u-2)Q$,
+\[
+d_p\le d(I)+2\,[\,n+(u-2)Q\,]\le4n+2(u-2)Q .
+\]
+If $p_0=1$, then $u=2$ and $d_p+j_p\le4n+2n(\mu-1)=n(2\mu+2)=n(n+1)=\gamma$. If $p_0\ge2$, then by $u\le\ell$ and~\eqref{coreshare},
+\[
+d_p+j_p\le4n+2(q-1)Q+2n\Bigl(\frac\mu2-1\Bigr)=2n+2(q-1)Q+\mu n<2n+2\mu n=\gamma,
+\]
+because $\mu n>2(q-1)Q$: we have $n>Q$, and $\mu=q(q+1)/2>2(q-1)$.
+
+\subsection{\texorpdfstring{Proof of Proposition~\ref{prop:pointcap} for $f=1$, with a transfer}{Proof of the proposition for f=1, with a transfer}}\label{sec:transfer}
+Now there is no core at $p=ab$, by Lemma~\ref{lem:third}(e). Among all transfers to $p$ choose one with the smallest least positive omission $h$. We may assume that it comes from a source $ay$ that selects $b$. Let $S$ be the selected set of $ay$, and
+\[
+\begin{gathered}
+I=I_{ay},\quad U=I\cap I_p,\quad W=I\setminus U,\quad V=I_p\setminus U,\\
+s=|U|=n-h,\quad |W|=h,\quad m=|V|=h+1 .
+\end{gathered}
+\]
+By Lemma~\ref{lem:confine} there are at most $q-1$ transfers to $p$. Each comes from a source with least positive omission at least $h$, and brings at most half of the bounds~\eqref{srcbound} for these omissions.
+
+\emph{Step 1: a bound for $d(U)$.} For $i\in I$ put $\pi_i=\sum_{j\in I}\delta_{ij}$. Counting the points of $B_i$ in the other blocks of $I$ gives
+\[
+\pi_i=\sum_{z\in B_i}(q+g_z)-n(n-1)=qk-n(n-1)+\sum_{z\in B_i}g_z=-\ell Q+\sum_{z\in B_i}g_z .
+\]
+A point of $S$ with omission $0$ lies in every block of $I$ and has $g_z=Q$. By Lemma~\ref{lem:srcpoint}, at most one point of $S$ has a positive omission, or two in the split case $X=1+1$. So $\pi_i\ge-Q$, and $\pi_i\ge-2Q$ in the split case. Both $\sum_{i\in W}\pi_i=\sum_{i\in W,j\in U}\delta_{ij}+d(W)$ and $d(I)=d(U)+2\sum_{i\in W,j\in U}\delta_{ij}+d(W)$ hold, so
+\begin{equation}\label{remove}
+d(U)=d(I)-2\sum_{i\in W}\pi_i+d(W).
+\end{equation}
+Here $d(W)=0$ if $h=1$, and $d(W)\le nh$ by Lemma~\ref{lem:spec}(b). Table~\ref{tab:DU} gives the resulting bound $D_U$ for $d(U)$ if $q\in\{4,5\}$. In the rows with $h=1$ we allow the split case.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccccc}
+\toprule
+$(q,h)$ & $d(I)\le$ & $-2\sum_{i\in W}\pi_i\le$ & $d(W)\le$ & $D_U$\\
+\midrule
+% CHECK DU begin
+$(4,1)$ & 30 & 64 & 0 & 94\\
+$(4,2)$ & 14 & 64 & 42 & 120\\
+$(4,3)$ & 2 & 96 & 63 & 161\\
+$(5,1)$ & 36 & 100 & 0 & 136\\
+$(5,2)$ & 4 & 100 & 62 & 166\\
+% CHECK DU end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The three terms of~\eqref{remove}.}\label{tab:DU}
+\end{table}
+
+\emph{Step 2: compression.} Put $\varphi=d(U)/s$, $\varphi_*=D_U/s$ and $\theta=n(s-m)/(s+m)$. We claim: if $\varphi_*<\theta$, then
+\begin{equation}\label{compress}
+d_p\le(s-m)\varphi_*+2\sqrt{sm(n^2-\varphi_*^2)} .
+\end{equation}
+Consider the quadratic form of $D$ on the plane spanned by the orthonormal vectors $\one_U/\sqrt s$ and $\one_V/\sqrt m$. Its matrix is $\bigl(\begin{smallmatrix}\varphi&\psi\\ \psi&\chi\end{smallmatrix}\bigr)$, where $\chi=d(V)/m$ and $\sqrt{sm}\,\psi=\sum_{i\in U,j\in V}\delta_{ij}$. By Lemma~\ref{lem:spec}(d) this matrix has norm at most $n$. So $\varphi^2+\psi^2\le n^2$, and $(n-\varphi)(n-\chi)\ge\psi^2$. Since $\varphi\le\varphi_*<\theta<n$,
+\[
+d_p=s\varphi+2\sqrt{sm}\,\psi+m\chi\le s\varphi+2\sqrt{sm}\,\psi+mn-\frac{m\psi^2}{n-\varphi}.
+\]
+The right side is a concave quadratic function of $\psi$ with its maximum at $\psi=(n-\varphi)\sqrt{s/m}$. This is at least $\sqrt{n^2-\varphi^2}$, because $(n-\varphi)s\ge(n+\varphi)m$ is the same as $\varphi\le\theta$. So on $\psi\le\sqrt{n^2-\varphi^2}$ the largest value is at the end of the interval, where it is
+\[
+(s-m)\varphi+2\sqrt{sm(n^2-\varphi^2)} .
+\]
+This function of $\varphi$ is nondecreasing on $[-n,\theta]$: its derivative $(s-m)-2\sqrt{sm}\,\varphi/\sqrt{n^2-\varphi^2}$ is positive for $\varphi\le0$, and for $\varphi>0$ it is nonnegative if and only if $(s+m)^2\varphi^2\le(s-m)^2n^2$. So we may replace $\varphi$ by $\varphi_*$.
+
+\emph{Step 3: $q\in\{4,5\}$.} Table~\ref{tab:comp} gives an integer $b_0$ for each case, and
+\[
+G=\bigl(b_0-(s-m)\varphi_*\bigr)^2-4sm(n^2-\varphi_*^2).
+\]
+In every row $\varphi_*<\theta$, $b_0>(s-m)\varphi_*$ and $G>0$. So $d_p<b_0$ by~\eqref{compress}. The bound for $j_p$ is $q-1$ times half of the largest value in~\eqref{srcbound} for the given $q$ and omissions at least $h$. In every row $b_0+j_p<\gamma$.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccccccc}
+\toprule
+$(q,h)$ & $(s,m)$ & $\varphi_*$ & $\theta$ & $b_0$ & $G$ & $j_p\le$ & $\gamma$\\
+\midrule
+% CHECK comp begin
+$(4,1)$ & $(20,2)$ & $47/10$ & $189/11$ & 344 & $6569/25$ & 45 & 462\\
+$(4,2)$ & $(19,3)$ & $120/19$ & $168/11$ & 404 & $116908/361$ & 21 & 462\\
+$(4,3)$ & $(18,4)$ & $161/18$ & $147/11$ & 448 & $17689/81$ & 3 & 462\\
+$(5,1)$ & $(30,2)$ & $68/15$ & $217/8$ & 604 & $424096/225$ & 72 & 992\\
+$(5,2)$ & $(29,3)$ & $166/29$ & $403/16$ & 718 & $783576/841$ & 8 & 992\\
+% CHECK comp end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{Pairs of excess $1$ with a transfer, for $q=4$ and $q=5$. The numbers $D_U$, $b_0$, $j_p$ and $\gamma$ are twice those in~\cite{P}, and $G$ is four times as large.}\label{tab:comp}
+\end{table}
+
+The row $(4,3)$ shows why $h$ is chosen as the smallest value: the bound $3$ for $j_p$ uses that no transfer to $p$ has a smaller omission.
+
+\emph{Step 4: $q\ge6$.} Now $h=X=1$, so $s=n-1$ and $m=2$. By~\eqref{srcbound} and Step~1, $D_U=6\ell+2Q$ is a bound for $d(U)$. We have $\varphi_*=(2Q+6\ell)/(n-1)<4$, because $Q-q-3>0$, and $\theta=n(n-3)/(n+1)>4$, because $n\ge43$. By~\eqref{compress}, and since $(s-m)\varphi_*<D_U$ and $sm<2n$,
+\[
+d_p+j_p\le2Q+6\ell+2n\sqrt{2n}+3\ell(q-1)<7n+2n\sqrt{2n}<n(n+1)=\gamma .
+\]
+Here $2Q+6\ell<4n$ and $\ell(q-1)=Q-1<n$. The last step is $2\sqrt{2n}<n-6$, which follows from $(n-6)^2-8n=(n-2)(n-18)>0$.
+
+This proves Proposition~\ref{prop:pointcap}, and with it Theorem~\ref{thmA} for $q\ge4$.\qed
+
+\section{Point deletion for \texorpdfstring{$q=3$}{q=3}}\label{sec:q3}
+
+This case is $C(120,40,4)\ge121$. \emph{We do not prove it here. It is proved in~\cite{C120}, and the formal proof of that paper contains it as the theorem \lean{DotLean001.C120\_exact}.} We only describe the idea, in the notation of this paper.
+
+Sections~\ref{sec:reg} and~\ref{sec:matrix} hold for $q=3$ and $\eps=1$. So $120$ blocks would give $v=b=120$, $k=r=40$, $n=13$, $\ell=4$, and the signed count~\eqref{signed} with $\gamma=182$ and $F=780$. The rest of our proof does not work. For example, $\Pi(3)=10$ and $\Pi(4)=12$ are positive, so the proof of Lemma~\ref{lem:srcpoint} does not bound $X$ by $3$, and the inequalities $Q-3\ge13$ and $2q+1\le3n/7$ of Section~\ref{sec:pf2} are false.
+
+The proof in~\cite{C120} uses a finite classification instead. For a tight pair with $d_p\ge0$, consider the list of the positive $g_z$ for the points $z$ outside the pair. The numbers in this list are at most $9$, their sum is $22$, and the sum of their squares is at least $146$. There are $27$ such lists. In each case the short signatures are the lines of a projective plane of order three on the $13$ blocks. A condition on the lines excludes five of the lists. For three of the others, a finite check on one labelled plane is needed; it retains $46\,098$ configurations. The surplus of a tight pair is then moved to positive pairs and also to pairs of blocks with $\delta_{ij}<0$. As in Section~\ref{sec:pointend}, equality must hold everywhere. All $6360$ tight pairs would have to lie in common sets of cores, but there are at most $780$ cores with at most five tight pairs each, and $5\cdot780=3900$.
+
+\section{A remark on equality in the signed count}\label{sec:part}
+
+The following remark is not used in any other section. By Theorem~\ref{thmB}, no covering satisfies its hypotheses. It is a statement about more general systems of blocks, and we do not know an example of such a system.
+
+\begin{proposition}\label{prop:part}
+Let $q\ge3$ and $\eps=0$. Let $(B_i)$ be $b$ blocks of size $k$ on $v$ points such that every point is in exactly $r$ blocks and every pair of points in at least $n$ blocks. Suppose that $\sum_pd_p=\beta\binom v2+\gamma F$. Then exactly $q$ of the blocks form a partition of the point set. Two different blocks are disjoint only if both belong to this partition. Every other block meets each of these $q$ blocks in exactly $n$ points. Every positive pair has excess $1$ and lies inside a block of the partition.
+\end{proposition}
+\begin{proof}
+Equations~\eqref{sumf} and~\eqref{rho}, Lemma~\ref{lem:second} and Proposition~\ref{prop:signed} use only the properties assumed here. So $\Rem=0$. This gives $f_p\in\{0,1\}$ for all pairs, and $\delta_{ij}\in\{0,-1\}$ or $s_{ij}=0$ for $i\ne j$. In particular all $\delta_{ij}\le0$. By the formulas in the proof of Proposition~\ref{prop:signed},
+\[
+\sum_{i\ne j}(\delta_{ij}^2+\delta_{ij})=q(q^2-1)n^2-qr(q-1)n=q(q-1)n(n-1).
+\]
+Only disjoint pairs contribute to the left side, each with $n(n-1)$. So there are $q(q-1)$ ordered pairs of disjoint blocks.
+
+Let $B_i$ and $B_j$ be disjoint, and let $x\in B_j$. Since $r=k+1$,
+\[
+\sum_{h:\,x\in B_h}\delta_{ih}=\sum_{y\in B_i}(n+f_{xy})-nr=-n+\sum_{y\in B_i}f_{xy}.
+\]
+The term $h=j$ is $-n$, the other terms on the left are at most $0$, and all $f_{xy}$ are at least $0$. So all these terms are $0$. This shows: $f_{xy}=0$ for $x\in B_j$, $y\in B_i$, and a block other than $B_j$ that meets $B_j$ has $\delta_{ih}=0$.
+
+Let $\mathcal A$ be the set of all $h\ne i$ with $\delta_{ih}<0$. It contains $j$. By the last paragraph, all other blocks of $\mathcal A$ are disjoint from $B_j$, and so is $B_i$. The row sums of $D$ are $-(q-1)n$ and no entry is positive. Row $j$ gives $|\mathcal A|\le q-1$. In row $i$ only the indices of $\mathcal A$ contribute, each at least $-n$. So $|\mathcal A|=q-1$, and all blocks of $\mathcal A$ are disjoint from $B_i$. The same argument, with any block of $\mathcal A$ in place of $B_j$, shows that $B_i$ and the blocks of $\mathcal A$ are $q$ pairwise disjoint blocks. Since $qk=v$, they form a partition. They give all $q(q-1)$ ordered disjoint pairs. In each of their rows, the $q-1$ disjoint blocks already give the row sum, so all other blocks meet them in $n$ points. A positive pair cannot have its points in two different blocks of the partition.
+\end{proof}
+
+For $q=3$ this gives the number of unordered pairs of blocks with each intersection size: $3$ pairs with size $0$, $1521$ with size $12$, and $5616$ with size $13$. The proposition and these three numbers are proved in Lean (file \lean{Partition.lean}).
+
+\section{The formal proofs in Lean 4}\label{sec:lean}
+
+The repository \url{https://github.com/luizbizzio/strength-four-coverings-pg4q} contains this paper and two independent Lean projects, one for each deletion, in the folders \texttt{point/} and \texttt{line/}. This paper refers to its release \texttt{v1.0.0}. Each project has its own version of Lean and of the library Mathlib.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Point deletion & Line deletion\\
+\midrule
+Lean version & 4.19.0 & 4.37.1\\
+Names begin with & \lean{DotLean001}, \lean{DotLean003} & \lean{LineDeletion}\\
+A covering is & an indexed family of blocks & a set of blocks\\
+Results for families & all & \lean{lower\_bound\_family}\\
+\bottomrule
+\end{tabular}
+\medskip
+\caption{The two projects.}
+\end{table}
+
+\begin{table}[ht]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Statement of this paper & Project & Lean name\\
+\midrule
+% CHECK names begin
+Theorem~\ref{thmA}, $q\ge4$, row ending & point & \lean{RowPointGlobal.C\_strength4\_lower\_expanded\_row}\\
+Theorem~\ref{thmA}, $q\ge4$, earlier ending & point & \lean{UnifiedPointGlobal.C\_strength4\_lower\_point\_only}\\
+Theorem~\ref{thmA}, $q\ge4$, as in~\cite{P} & point & \lean{C\_strength4\_lower\_expanded}\\
+Theorem~\ref{thmA}, $q=3$: $C(120,40,4)=121$ & point & \lean{C120\_exact}\\
+Corollary~\ref{cor:eq}, point, row ending & point & \lean{RowPointGlobal.C\_strength4\_exact\_all\_row}\\
+Corollary~\ref{cor:eq}, point, as in~\cite{P} & point & \lean{C\_strength4\_exact\_all}\\
+Theorem~\ref{thmB} & line & \lean{lower\_bound}\\
+Theorem~\ref{thmB}, repeated or smaller blocks & line & \lean{lower\_bound\_family}\\
+Corollary~\ref{cor:eq}, line & line & \lean{coveringNumber\_line}\\
+$C(117,39,4)=121$ & line & \lean{coveringNumber\_117\_39}\\
+\midrule
+Proposition~\ref{prop:upper}, point & point & \lean{C\_strength4\_upper}\\
+Proposition~\ref{prop:signed}, line, as an inequality & line & \lean{Cfg.signed\_count}\\
+Proposition~\ref{prop:plane}, line & line & \lean{Cfg.src\_plane}\\
+Bound~\eqref{mL}, for both values of $\eps$ & point & \lean{UnifiedOverlap.Source.multiplicity}\\
+Proposition~\ref{prop:overlap}, general form & point & \lean{UnifiedOverlap.overlap}\\
+Proposition~\ref{prop:overlap}, point & point & \lean{UnifiedOverlap.PointAdapter.point\_overlap\_any}\\
+Proposition~\ref{prop:overlap}, line & line & \lean{Cfg.overlap\_any}\\
+Proposition~\ref{prop:part} & line & \lean{Partition.partition\_from\_signed\_equality}\\
+The three numbers for $q=3$ after it & line & \lean{Partition.q3\_unordered\_intersection\_counts}\\
+% CHECK names end
+\bottomrule
+\end{tabular}
+\medskip
+\caption{From the statements of this paper to the names in Lean. The full names begin with \lean{LineDeletion.} in the line project and with \lean{DotLean003.} in the point project, except \lean{DotLean001.C120\_exact}.}\label{tab:lean}
+\end{table}
+
+For every name in Table~\ref{tab:lean}, the axioms were printed directly with \lean{\#print axioms} in a build on the computer of Luiz Bizzio, and only the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound} appear. The logs of James Sealtiel for the point project say the same. Lean verifies the formal statements, not the text of the manuscript. That the formal statements say the same as the theorems of this paper has to be checked by reading them and the definition of the covering number.
+
+\head{Where the written proof and the Lean proofs differ.} The text of Sections~\ref{sec:reg} to~\ref{sec:charge} treats both cases with the parameter $\eps$. Lean does not check the text in this form. Each project proves its own case, and only the general form of the overlap lemma in the point project has the parameter $\eps$. The other differences are these.
+\begin{enumerate}
+\item \emph{Lemma~\ref{lem:spec}.} The proof of (a) and (b) is close to the line project, which uses no eigenvalues. The point project uses the two-sided bound (d).
+\item \emph{Lemma~\ref{lem:second}.} The count inside one block is formalized in \lean{Partition.lean}. The main proof of the line project counts the sum of the $s_{ij}^2$ in another way. The point project does not need the second moment.
+\item \emph{Proposition~\ref{prop:plane}.} The proof is that of the line project. The point project follows~\cite{P} and uses fractional matchings.
+\item \emph{Proposition~\ref{prop:overlap}.} In the point project, the general form does not speak of $d_p$. Its hypotheses are the properties of a source that the proof needs: the plane, \eqref{small}, and that no omission is larger than $q$. The point form derives them for sources. In the paper and in the point project a source is the same: a tight pair with $d_p>\beta$, that is, $d_p>0$ for a point (Definition~\ref{def:source}). The line project does not use the general form. It has its own proof of the same argument, for $\eps=0$.
+\item \emph{Section~\ref{sec:charge}, line deletion.} The line project works with ordered pairs $(x,y)$, and a core gives the amount $\alpha$ for each tight pair instead of the exact surplus.
+\item \emph{Lemma~\ref{lem:corecount}.} The line project obtains the private point and the bound for $q\ge4$ in a slightly different way.
+\item \emph{Section~\ref{sec:pointend}.} Here the written proof and the point project agree: they use the same definition of a source and the same end, the row bound. The lower bound is \lean{RowPointGlobal.C\_strength4\_lower\_expanded\_row}. With \lean{C\_strength4\_upper} it gives \lean{RowPointGlobal.C\_strength4\_exact\_ge4\_row}. The equality for all prime powers $q\ge3$, \lean{RowPointGlobal.C\_strength4\_exact\_all\_row}, takes the case $q=3$ from \lean{DotLean001.C120\_exact}. The earlier proofs of the point project, which end with an estimate for lines as in~\cite{P}, remain in it as separate theorems.
+\item \emph{Point deletion in general.} The point project counts unordered pairs of blocks in the capacity estimates, so its constants are half of ours.
+\end{enumerate}
+
+\section{Open question}
+Put $H_t=1+q+\dots+q^{t-1}$. For prime powers $q$, the deletion of a point or of a line from $\PG(t,q)$ gives $C(qH_t,H_t,t)\le qH_t+1$ and $C(q(H_t-1),H_t-1,t)\le qH_t+1$. Are both covering numbers at least $qH_t+1$ for all integers $q\ge3$ and $t\ge5$? The case $t=3$ is in~\cite{T3}, and the case $t=4$ is in this paper. As far as we know, the question is open for every $t\ge5$.
+
+\section{Contributions}\label{sec:contrib}
+
+The question was posed by Luiz Bizzio in~\cite{T3}. The signed count and the use of the incidence matrix come from~\cite{T3}.
+
+James Sealtiel contributed the point-deletion theorem, including $C(120,40,4)=121$~\cite{C120,P}, with the recovery of a plane, the selection of points, the transfers and the capacity estimates; the overlap lemma for line deletion in the form used here, for every selected point with a positive omission; the common calculation of the second moment; the remark of Section~\ref{sec:part} with its formal proof; and the end of the proof for point deletion in Section~\ref{sec:pointend}, the row argument with the strict definition of a source (Definition~\ref{def:source}), with its formal proof.
+
+Luiz Bizzio contributed the line-deletion theorem: the matrix with a kernel and its signed count, the estimates of Section~\ref{sec:line}, and the formal proof. This proof adapts ideas of~\cite{P}, namely the selection of points, the plane, the transfers and the capacity estimates.
+
+That the argument of the overlap lemma extends to point deletion was noticed by an AI system, Claude Opus~5.6, while it prepared the outline of this paper. James Sealtiel and his AI systems then wrote the common proof, the shorter proof for point deletion that uses only pairs of points, and the Lean code for both.
+
+Each author is responsible for the Lean project of the case that this author contributed. The authors are listed in alphabetical order.
+
+\section{Use of AI}\label{sec:ai}
+
+The authors chose the problems and directed the work. AI systems had a large part in finding the proofs, in writing the text, and in writing the Lean code.
+
+\emph{Line deletion.} Astra~6.3, used through OpenAI Codex, found and wrote the proof. Claude Opus~5.6 (Anthropic) checked each step and wrote the Lean proof. The proof of Proposition~\ref{prop:plane} was found during this formalization.
+
+\emph{Point deletion for $q\ge4$, the overlap lemma, the second moment, and Section~\ref{sec:part}.} James Sealtiel used Astra~6.3 of OpenAI, also through ChatGPT and Dot, and Muse. According to James Sealtiel, ChatGPT and Dot both use Astra. These systems took part in the mathematics, the text, the reviews and the Lean proofs. For the overlap lemma for line deletion and the calculation of the second moment, the material sent with them states that ChatGPT was used to develop and write them, and Muse for the independent Lean builds. According to James Sealtiel, Astra~6.3 developed the common overlap lemma and the shorter proof for point deletion and drafted their text, and Muse reviewed these arguments independently. James Sealtiel used Dot for the Lean code in the files \lean{Unified*.lean}, \lean{Partition.lean} and \lean{Row*.lean}. For the end of the proof in Section~\ref{sec:pointend}, James Sealtiel states that Astra~6.3 found the row argument and helped draft the mathematical and literature revisions, that Dot prepared the Lean formalization and the accompanying edits of Sections~\ref{sec:pointend} and~\ref{sec:lean}, and that Muse independently reviewed the mathematical arguments.
+
+\emph{Point deletion for $q=3$.} The disclosure of~\cite{C120} describes the use of AI for that paper. It names Astra, Muse, Dot and ChatGPT, with the part of each.
+
+\emph{This paper.} Claude Opus~5.6 wrote the outline and this text from the sources, including the proofs in the common form with $\eps$. It also wrote the program that checks the arithmetic of the draft. Another session of the same model checked the count behind the extension of the overlap lemma, and read the notes of James Sealtiel on the overlap lemma for line deletion and on the second moment. That session also searched the literature for Section~\ref{sec:related}, and the session that wrote this text read the cited theorems of~\cite{FranklFuredi,Furedi81,Furedi90,HorsleySingh} in the original papers. A further session of Claude Opus~5.6 checked the reply of James Sealtiel to the first draft, including the row argument of Section~\ref{sec:pointend}, rebuilt the Lean files of that reply, and printed the axioms of every name in Table~\ref{tab:lean}. The same session also reviewed the later drafts and the files of the repository. Claude Opus~5.5, in other sessions, put the changes of the second and third drafts into the text, updated the program that checks the arithmetic, and prepared the README, the audit files and the other files of the repository that are not Lean proofs. It also corrected comments in nine Lean files, without changing their code.
+
+\textbf{No person has checked the proofs line by line}, neither the written proofs nor the Lean code. Several of these checks were made by the same AI system, or by systems of the same kind, as the work that they check. So they are less independent than their number suggests. The authors are responsible for all errors.
+
+\section{Licence}
+The text is under the licence CC~BY~4.0. The Lean code and the program that checks the arithmetic are under the MIT licence.
+
+\begin{thebibliography}{99}
+\bibitem{T3} L. Bizzio, Two families of triple covering numbers from $\PG(3,q)$, version~2.2, Zenodo, 30 December 2026, \href{https://doi.org/10.5281/zenodo.25772396}{doi:10.5281/zenodo.25772396}.
+\bibitem{FranklFuredi} P. Frankl, Z. F\"uredi, Finite projective spaces and intersecting hypergraphs, Combinatorica 6 (1986), 335--354, \href{https://doi.org/10.1007/BF02579260}{doi:10.1007/BF02579260}.
+\bibitem{Furedi81} Z. F\"uredi, Maximum degree and fractional matchings in uniform hypergraphs, Combinatorica 1 (1981), 155--162.
+\bibitem{Furedi90} Z. F\"uredi, Covering pairs by $q^2+q+1$ sets, J. Combin. Theory Ser. A 54 (1990), 248--271, \href{https://doi.org/10.1016/0097-3165(90)90034-T}{doi:10.1016/0097-3165(90)90034-T}.
+\bibitem{GKP} D. M. Gordon, G. Kuperberg, O. Patashnik, New constructions for covering designs, J. Combin. Des. 3 (1995), 269--284; arXiv:math/9502238.
+\bibitem{Horsley} D. Horsley, Generalising Fisher's inequality to coverings and packings, Combinatorica 37 (2017), no.~4, 673--696, \href{https://doi.org/10.1007/s00493-016-3326-9}{doi:10.1007/s00493-016-3326-9}. \href{https://arxiv.org/abs/1409.0485}{arXiv:1409.0485}.
+\bibitem{HorsleySingh} D. Horsley, R. Singh, New lower bounds for $t$-coverings, J. Combin. Des. 26 (2018), no.~8, 369--386, \href{https://doi.org/10.1002/jcd.21591}{doi:10.1002/jcd.21591}. \href{https://arxiv.org/abs/1706.06825v2}{arXiv:1706.06825v2}.
+\bibitem{Mills79} W. H. Mills, Covering designs I: coverings by a small number of subsets, Ars Combin. 8 (1979), 199--315.
+\bibitem{MillsMullin} W. H. Mills, R. C. Mullin, Coverings and packings, in: J. H. Dinitz, D. R. Stinson (eds.), Contemporary Design Theory: A Collection of Surveys, Wiley, 1992, 371--399.
+\bibitem{Schoenheim} J. Sch\"onheim, On coverings, Pacific J. Math. 14 (1964), 1405--1411.
+\bibitem{C120} J. Sealtiel, The exact covering number $C(120,40,4)=121$, version 1.0.0, 28 December 2026, \url{https://github.com/jamessmath/exact-covering-C120-40-4}, commit \texttt{cbbdffd}.
+\bibitem{P} J. Sealtiel, Point deletion and an exact family of strength-four covering numbers, 29 December 2026, \url{https://github.com/jamessmath/strength-four-point-deletion}, commit \texttt{5ab9492}.
+\bibitem{Sidorenko} A. Sidorenko, What we know and what we do not know about Tur\'an numbers, Graphs Combin. 11 (1995), no.~2, 179--199, \href{https://doi.org/10.1007/BF01929486}{doi:10.1007/BF01929486}.
+\bibitem{Todorov84} D. T. Todorov, Some coverings derived from finite planes, in: Finite and Infinite Sets, Colloq. Math. Soc. J\'anos Bolyai 37 (1984), 697--710.
+\bibitem{Todorov85} D. T. Todorov, On some covering designs, J. Combin. Theory Ser. A 39 (1985), no.~1, 83--101, \href{https://doi.org/10.1016/0097-3165(85)90084-6}{doi:10.1016/0097-3165(85)90084-6}.
+\bibitem{TodorovTonchev} D. T. Todorov, V. D. Tonchev, On some coverings of triples, C. R. Acad. Bulgare Sci. 35 (1982), no.~9, 1209--1211.
+\end{thebibliography}
+
+\end{document}
