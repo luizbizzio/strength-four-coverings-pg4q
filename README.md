@@ -2,7 +2,7 @@
 
 Luiz Bizzio and James Sealtiel.
 
-**[Read the paper (PDF)](paper/main.pdf)**
+**[Read the paper (PDF)](paper/main.pdf)** · Also on Hexagon: [hexagon:2612.12181](https://hexagonmath.org/2612.12181)
 
 The case of strength three is in an earlier note by Luiz Bizzio, *Two families of triple covering numbers from PG(3,q)*: <https://doi.org/10.5281/zenodo.25700343>.
 
