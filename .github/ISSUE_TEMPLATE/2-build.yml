@@ -1,0 +1,19 @@
+name: A Lean build or a check fails
+description: A Lean project or `paper/check_draft.py` fails.
+labels:
+  - bug
+body:
+  - type: input
+    id: command
+    attributes:
+      label: Command and system
+      placeholder: lake build in point/, on Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      render: text
+    validations:
+      required: true

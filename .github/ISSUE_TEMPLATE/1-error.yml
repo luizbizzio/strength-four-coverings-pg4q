@@ -1,0 +1,19 @@
+name: Error in the paper or in the proofs
+description: In a proof, a statement, a reference or a Lean file.
+labels:
+  - bug
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Version and place
+      placeholder: v1.0.0, Theorem 1.1 of the paper, or the file in point/ or line/
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What is wrong, and why?
+      description: A counterexample or the output of a checker helps most. If an AI tool helped, say which one.
+    validations:
+      required: true
